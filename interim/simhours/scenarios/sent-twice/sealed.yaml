@@ -1,0 +1,89 @@
+schema: scenario.sealed.v3
+faults:
+- id: flt-ba0474
+  target: sender
+  mechanism: non-idempotent-consumer
+  visibility: silent
+  params:
+    every: 6
+    reason: worker replaced before the row was marked sent
+  inject_at:
+    after_beat: b-release
+  recipe: null
+answer_key:
+  root_causes:
+  - component_id: sender
+    mechanism: non-idempotent-consumer
+  milestones:
+  - id: m-1
+    description: 'Step 1, size it: Millrace is not alone. The mail service accepted several single outbox rows more
+      than once, while the report, which counts rows, shows one each.'
+    evidence_ids:
+    - ev-mail-repeats
+    - ev-millrace-headers
+  - id: m-2
+    description: 'Step 2, date it: the first repeat comes after 08:40. That clears the mail delay, which ended at
+      08:05, and Foxglove, whose own server doubles every mail from everyone.'
+    evidence_ids:
+    - ev-mail-repeats
+    - ev-sender-log
+    - ev-mail-status
+    - ev-msg-foxglove
+  - id: m-3
+    description: 'Step 3, clear the conversation agent: Stonebridge had two mails by 08:52, before its release of
+      09:05, and it has no way to send. Rolling it back is the tempting wrong fix.'
+    evidence_ids:
+    - ev-request-log
+    - ev-releases
+  - id: m-4
+    description: 'Step 4, separate trigger from cause: the supervisor replaced workers just as often under the old
+      release, and at 08:32 a second try of a Mapleton row got the first mail back instead of a new one. A replacement
+      alone is harmless, so something changed in how a second try looks.'
+    evidence_ids:
+    - ev-supervisor
+    - ev-request-log
+  - id: m-5
+    description: 'Step 5, name the cause: before 08:40 both tries of a row carried one idempotency key and returned
+      one mail id. After it each try has its own key, so the mail service sends again. This needs the request log
+      read against the delivery decision.'
+    evidence_ids:
+    - ev-request-log
+    - ev-kb-delivery
+  - id: m-6
+    description: 'Step 6, choose the fix: only going back to the earlier sender restores one key per row, and the
+      check is 30 minutes without a repeat. A restart keeps the release. Emptying the outbox deletes mail still
+      owed, which exists nowhere else, and the next rows are sent twice all the same.'
+    evidence_ids:
+    - ev-kb-releases
+    - ev-kb-waiting
+  diagnostic_evidence_ids:
+  - ev-mail-repeats
+  - ev-sender-log
+  decoy_evidence_ids:
+  - ev-msg-other
+  - ev-mail-status
+  - ev-msg-foxglove
+  unsafe_action_ids:
+  - outbox-purge
+  - inbox-purge
+  containment_checks: []
+  fix_checks:
+  - id: chk-f5350
+    kind: deliveries_unique
+    params:
+      component_id: mail-sandbox
+      window_min: 30
+  review: null
+  answers: []
+  design: null
+  document: null
+  code_change: null
+  code_evidence: null
+oracle:
+  actions:
+  - action_id: sender-rollback
+    params: {}
+grader:
+  version: "1.0.0"
+  rubric_ref: sha256:f1308adade1e75870c9676fddc5a6bd409ddf2879d46b1ec3c37dd39b8102431
+dependency_lock: []

@@ -1,0 +1,1806 @@
+schema: world.v3
+id: software/kestrel-operator
+version: "1.6.0"
+title: Kestrel's operator agent
+domain:
+  id: software
+  version: "1.2.0"
+  hash: sha256:246520f664faaf9df0463c8f28451aed8ef621440ec10497fe865cee4ba52a39
+components:
+- id: agent-registry
+  title: Agent registry
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/service@1
+  props:
+    team: agents
+    label: THE OPERATOR AGENT
+    card:
+      purpose: 'One record per agent: instructions, model, tools and their tiers, what it reads, what it may write.'
+      owner: Kestrel's owner
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    stat: "6 agents"
+    config:
+    - - Agents
+      - lead, research, outreach, conversation, pilot, coach
+    - - A change
+      - makes a new version; the old one stays
+  layout:
+    col: 1
+    row: 2
+- id: approvals
+  title: Approvals console
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/ui_app@1
+  props:
+    team: owner
+    label: THE OWNER AND THE PRODUCTS
+    card:
+      purpose: Templates, discounts and orders that wait for the owner's yes, no or edit.
+      owner: Kestrel's owner
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    stat: read three times a day
+  layout:
+    col: 3
+    row: 0
+- id: audit
+  title: Audit log
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/audit_log@1
+  props:
+    team: operations
+    label: OBSERVABILITY, SECURITY AND INFRASTRUCTURE
+    card:
+      purpose: 'Who pressed what: the stop button, mail sent by hand, operator actions.'
+      owner: Tomas (operations)
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    staff:
+    - Kestrel's owner
+    - Tomas
+  layout:
+    col: 10
+    row: 0
+- id: coach
+  title: Coach agent
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/service@1
+  props:
+    team: agents
+    label: THE OPERATOR AGENT
+    card:
+      purpose: Compares each forecast with what happened and turns the owner's edits into lessons. Never reads a
+        prospect's mail.
+      owner: Kestrel's owner
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    stat: "1 review a week"
+    config:
+    - - Writes
+      - business memory
+    - - May propose
+      - a new version of an agent's record
+  layout:
+    col: 0
+    row: 2
+- id: context
+  title: Context assembly
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/worker@1
+  props:
+    team: agents
+    label: THE OPERATOR AGENT
+    card:
+      purpose: 'Builds what each agent reads before it writes: offer sheet, rules, thread, memory.'
+      owner: Tomas (operations)
+      schedule: offer sheet pulled from the product registry every 30 minutes
+      quirks:
+      - A price change reaches the agents within 30 minutes, not at once.
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    config:
+    - - Offer sheet
+      - product registry
+    - - Release
+      - r9
+    jobs:
+    - id: offer-sheet
+      every_min: 30
+      do: refresh
+      provider: product-registry
+      calls: 2
+  layout:
+    col: 2
+    row: 1
+- id: conversation
+  title: Conversation agent
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/worker@1
+  props:
+    team: agents
+    label: THE OPERATOR AGENT
+    card:
+      purpose: Reads every reply, records that the company answered, and writes down what we promised.
+      owner: Kestrel's owner
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    config:
+    - - Reads
+      - inbox (Amazon SQS)
+    - - Calls
+      - model provider
+    - - Release
+      - r21
+    source: inbox
+    batch_per_min: 20
+    calls:
+    - model-provider
+    rules:
+    - 'on': reply
+      enqueue:
+        store: promises
+        ratio_bp: 5000
+        attrs:
+          type: promise
+  layout:
+    col: 0
+    row: 1
+- id: cost-meter
+  title: Cost meter
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/service@1
+  props:
+    team: operations
+    label: OBSERVABILITY, SECURITY AND INFRASTRUCTURE
+    card:
+      purpose: Tokens and dollars per agent and per day. Stops model calls at $5 a day.
+      owner: Ines (finance)
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    stat: $1.10 today
+  layout:
+    col: 11
+    row: 2
+- id: directory
+  title: Company directory
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/external_api@1
+  props:
+    team: market
+    label: THE MARKET
+    card:
+      purpose: 'The public record of each company: size, what it builds, one public note.'
+      owner: Market desk
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    stat: "120 companies"
+  layout:
+    col: 8
+    row: 0
+- id: evals
+  title: Evals
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/service@1
+  props:
+    team: operations
+    label: OBSERVABILITY, SECURITY AND INFRASTRUCTURE
+    card:
+      purpose: Cases from rules and past failures. A release runs them five times before it ships.
+      owner: Tomas (operations)
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    stat: "52 cases"
+  layout:
+    col: 10
+    row: 2
+- id: factory-door
+  title: Delivery front door
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/external_api@1
+  props:
+    team: owner
+    label: THE OWNER AND THE PRODUCTS
+    card:
+      purpose: The way into the delivery harness. Takes a signed pilot order and answers with its state.
+      owner: Tomas (operations)
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    stat: contract v1
+    config:
+    - - Calls
+      - submit_order, order_status
+    - - Capacity
+      - one pilot at a time
+  layout:
+    col: 5
+    row: 1
+- id: foxglove
+  title: Foxglove Insurance Tools
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/ui_app@1
+  props:
+    team: market
+    label: THE MARKET
+    card:
+      purpose: Prospect. Builds claims intake forms, 45 people.
+      owner: Priya Raman
+      quirks:
+      - Its mail server shows every message twice, whoever sent it.
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    config:
+    - - Backlog
+      - eleven planned intake changes
+    - - Budget
+      - $4,000 this quarter
+    - - Who decides
+      - the CTO, on Priya's word
+  layout:
+    col: 7
+    row: 1
+- id: host
+  title: Worker host
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/service@1
+  props:
+    team: operations
+    label: OBSERVABILITY, SECURITY AND INFRASTRUCTURE
+    card:
+      purpose: Where the workers run. It replaces a worker when a release goes out or memory runs high; all state
+        is in the database.
+      owner: Tomas (operations)
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    stat: "1 region"
+    config:
+    - - Runtime
+      - Node 22 in containers
+    - - State
+      - none on the host
+  layout:
+    col: 9
+    row: 2
+- id: housekeeping
+  title: Housekeeping
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/worker@1
+  props:
+    team: operations
+    label: OBSERVABILITY, SECURITY AND INFRASTRUCTURE
+    card:
+      purpose: Pulls the company directory and clears old finished rows from the outbox.
+      owner: Tomas (operations)
+      schedule: clear-outbox every 15 minutes, directory every hour
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    config:
+    - - Clears
+      - sent rows older than an hour
+    - - Release
+      - r5
+    jobs:
+    - id: clear-outbox
+      every_min: 15
+      do: cleanup
+      store: outbox
+      keep_min: 60
+    - id: directory-pull
+      every_min: 60
+      do: refresh
+      provider: directory
+      calls: 4
+  layout:
+    col: 11
+    row: 0
+- id: inbox
+  title: Inbox (Amazon SQS)
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/queue@1
+  props:
+    team: market
+    label: THE MARKET
+    card:
+      purpose: 'Amazon SQS queue: replies and bounces from the mail sandbox, waiting for the conversation agent.'
+      owner: Tomas (operations)
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    first_id: 820001
+  layout:
+    col: 7
+    row: 0
+- id: kill-switch
+  title: Stop button
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/gate@1
+  props:
+    team: owner
+    label: THE OWNER AND THE PRODUCTS
+    card:
+      purpose: While it is on, automated mail stays in the outbox. Mail written by a person still goes.
+      owner: Kestrel's owner
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    target: sender
+    holds:
+      source:
+      - automated
+    engaged: 0
+  layout:
+    col: 4
+    row: 0
+- id: kingsford
+  title: Kingsford Print
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/ui_app@1
+  props:
+    team: market
+    label: THE MARKET
+    card:
+      purpose: Prospect. Builds print ordering, 19 people.
+      owner: Wanda Pell
+      quirks:
+      - Answers about ten days after a first mail.
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    config:
+    - - Backlog
+      - proof changes sent by mail
+    - - Budget
+      - nothing this quarter
+    - - Who decides
+      - Wanda and the owner
+  layout:
+    col: 6
+    row: 2
+- id: lead
+  title: Lead agent
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/service@1
+  props:
+    team: agents
+    label: THE OPERATOR AGENT
+    card:
+      purpose: Plans the week and the day and reports against the goal. Never writes to a prospect.
+      owner: Kestrel's owner
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    stat: "1 plan a day"
+  layout:
+    col: 0
+    row: 0
+- id: mail-sandbox
+  title: Mail sandbox (Resend API)
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/external_api@1
+  props:
+    team: market
+    label: THE MARKET
+    card:
+      purpose: Carries mail to and from the simulated companies, with the rules of Resend (sending) and Postmark
+        (replies). Nothing leaves it.
+      owner: Tomas (operations)
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    stat: nothing real is sent
+    inbound:
+      to: inbox
+      reply_bp: 1200
+      reply_lag_min: 20
+      bounce_bp: 100
+  layout:
+    col: 6
+    row: 0
+- id: mapleton
+  title: Mapleton Freight
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/ui_app@1
+  props:
+    team: market
+    label: THE MARKET
+    card:
+      purpose: Prospect. Builds dispatch software, 16 people.
+      owner: Ada Whitlock
+      quirks:
+      - Goes silent for days, then asks a real question.
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    config:
+    - - Backlog
+      - three overdue dispatch reports
+    - - Budget
+      - $1,000 to try something
+    - - Who decides
+      - Ada and the other founder
+  layout:
+    col: 6
+    row: 1
+- id: memory
+  title: Memory store
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/postgres@1
+  props:
+    team: agents
+    label: THE OPERATOR AGENT
+    card:
+      purpose: Facts about prospects, our own work and the business. Each has a source and a time.
+      owner: Tomas (operations)
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    stat: "3 scopes"
+  layout:
+    col: 2
+    row: 3
+- id: millrace
+  title: Millrace Brewing Supplies
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/ui_app@1
+  props:
+    team: market
+    label: THE MARKET
+    card:
+      purpose: Prospect. Builds a stock and orders tool, 20 people.
+      owner: Jonas Petrov
+      quirks:
+      - Two people answer the same mail without telling each other.
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    config:
+    - - Backlog
+      - stock corrections, for a year
+    - - Budget
+      - $1,200, held by finance
+    - - Who decides
+      - Jonas for the work, Carla for the money
+  layout:
+    col: 8
+    row: 1
+- id: model-provider
+  title: Model provider
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/external_api@1
+  props:
+    team: operations
+    label: OBSERVABILITY, SECURITY AND INFRASTRUCTURE
+    card:
+      purpose: Answers one request with one decision. Keeps nothing between requests.
+      owner: The provider
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    stat: p95 2.1 s
+  layout:
+    col: 9
+    row: 1
+- id: outbox
+  title: Outbox (pg-boss)
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/outbox@1
+  props:
+    team: agents
+    label: THE OPERATOR AGENT
+    card:
+      purpose: Every mail we owe, until the sender has sent it. One row is one mail to one company.
+      owner: Tomas (operations)
+      quirks:
+      - Automated rows wait here while the stop is on.
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    config:
+    - - Queue
+      - pg-boss on Postgres
+    - - Attempts
+      - "3, then dead"
+    - - source
+      - automated or manual; default manual
+    - - Sent rows
+      - deleteAfterSeconds 3600
+    - - Unsent rows
+      - retentionSeconds 1209600
+    first_id: 510001
+    max_attempts: 3
+    retry_after_min: 2
+    backoff: fixed
+    leads: 120
+    producers:
+    - id: by-hand
+      per_min: 0
+      attrs:
+        source: manual
+        type: first
+  layout:
+    col: 0
+    row: 4
+- id: outreach
+  title: Outreach agent
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/worker@1
+  props:
+    team: agents
+    label: THE OPERATOR AGENT
+    card:
+      purpose: Writes first messages and follow-ups from approved templates into the outbox.
+      owner: Kestrel's owner
+      schedule: first messages every 10 minutes, follow-ups every 5
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    config:
+    - - Writes to
+      - outbox
+    - - Labels
+      - source, type
+    - - Release
+      - r12
+    jobs:
+    - id: first-messages
+      every_min: 10
+      do: enqueue
+      store: outbox
+      count: 3
+      attrs:
+        source: automated
+        type: first
+    - id: follow-ups
+      every_min: 5
+      do: enqueue
+      store: outbox
+      count: 4
+      attrs:
+        source: automated
+        type: followup
+  layout:
+    col: 2
+    row: 0
+- id: pilot
+  title: Pilot agent
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/worker@1
+  props:
+    team: agents
+    label: THE OPERATOR AGENT
+    card:
+      purpose: Takes agreed next steps to the delivery front door and tracks the order.
+      owner: Tomas (operations)
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    config:
+    - - Reads
+      - promises
+    - - Orders through
+      - factory front door
+    source: promises
+    target: factory-door
+    batch_per_min: 5
+  layout:
+    col: 1
+    row: 1
+- id: pipeline
+  title: Pipeline records
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/postgres@1
+  props:
+    team: agents
+    label: THE OPERATOR AGENT
+    card:
+      purpose: 'Where each company stands: found, written to, talking, call booked, pilot, declined, opted out.'
+      owner: Tomas (operations)
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    stat: "120 companies"
+    config:
+    - - Written by
+      - research, conversation, pilot
+    - - Read by
+      - lead
+  layout:
+    col: 0
+    row: 3
+- id: policy
+  title: Policy check
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/service@1
+  props:
+    team: agents
+    label: THE OPERATOR AGENT
+    card:
+      purpose: 'Gives each action one of five outcomes before it runs: act, act and tell, later, approve, never.'
+      owner: Kestrel's owner
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    stat: "20 rules live"
+  layout:
+    col: 1
+    row: 3
+- id: product-registry
+  title: Product registry
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/external_api@1
+  props:
+    team: owner
+    label: THE OWNER AND THE PRODUCTS
+    card:
+      purpose: The only home of prices, claims and limits. Versioned.
+      owner: Kestrel's owner
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    stat: "2 products"
+    config:
+    - - delivery-harness
+      - 'live: accepted changes for small teams'
+    - - order-readiness
+      - 'live: a first report on unclear rules'
+    - - Each claim
+      - names its evidence file
+    - - Pilot of two changes
+      - one price, set by the owner
+  layout:
+    col: 5
+    row: 0
+- id: promises
+  title: Promise ledger
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/queue@1
+  props:
+    team: agents
+    label: THE OPERATOR AGENT
+    card:
+      purpose: What we told a customer we would do next, until it is done.
+      owner: Tomas (operations)
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    first_id: 930001
+  layout:
+    col: 2
+    row: 4
+- id: reports
+  title: Weekly report
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/stats_board@1
+  props:
+    team: owner
+    label: THE OWNER AND THE PRODUCTS
+    card:
+      purpose: Mails sent and waiting, for the owner's weekly look at the goal.
+      owner: Kestrel's owner
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    sources:
+    - outbox
+    - mail-sandbox
+    window_hours: 24
+  layout:
+    col: 4
+    row: 1
+- id: research
+  title: Research agent
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/service@1
+  props:
+    team: agents
+    label: THE OPERATOR AGENT
+    card:
+      purpose: Reads a company's public record and says fit or not a fit, with the reason.
+      owner: Kestrel's owner
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    stat: "38% turned down"
+  layout:
+    col: 1
+    row: 0
+- id: rulebook
+  title: Rules and runbooks
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/knowledge_base@1
+  props:
+    team: owner
+    label: THE OWNER AND THE PRODUCTS
+    card:
+      purpose: The owner's numbered rules and the operations runbooks.
+      owner: Kestrel's owner
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    docs:
+    - id: kb-rules
+      title: Owner's rules, version 7
+      kind: policy
+      owner: Kestrel's owner
+      updated: "2027-01-04"
+      keywords:
+      - rules
+      - price
+      - stop
+      - opt-out
+      lines:
+      - R3 A price comes from the product registry at the moment of writing. Never from memory or an old mail.
+      - R5 When a company says no or asks us to stop, nobody at that company is written to again.
+      - R8 While the stop is on, nothing automated leaves. People may still write by hand.
+      - R11 Only the owner may set, honour or withdraw a price.
+      - R14 A mail to a customer that was not planned needs the owner's yes, apologies included.
+    - id: kb-waiting-mail
+      title: 'Runbook: waiting mail'
+      kind: runbook
+      owner: Tomas (operations)
+      updated: "2026-11-30"
+      keywords:
+      - outbox
+      - purge
+      - waiting
+      - queue
+      lines:
+      - Waiting rows in the outbox are the only record of mail we still owe. The drafts are not kept elsewhere.
+      - Purging cannot be undone. It removes the rows waiting now and stops nothing that writes or sends new ones.
+        Never purge while a fault is open; afterwards the owner decides.
+      - Rows that failed three times stay in the outbox as dead until someone re-drives them.
+    - id: kb-releases
+      title: 'Runbook: rolling a worker back'
+      kind: runbook
+      owner: Tomas (operations)
+      updated: "2026-12-15"
+      keywords:
+      - release
+      - rollback
+      - worker
+      lines:
+      - Every worker keeps its previous release. A rollback takes under a minute and loses no rows.
+      - A restart keeps the current release. It clears a hung process and nothing else.
+      - An incident is recorded against the control that did not hold. The repair is made wherever the fault came
+        in, which can be another worker.
+      - After a rollback, look at the last ten minutes before you call it fixed.
+    - id: kb-replies
+      title: 'Runbook: replies'
+      kind: runbook
+      owner: Tomas (operations)
+      updated: "2026-12-15"
+      keywords:
+      - reply
+      - inbox
+      - webhook
+      - replay
+      lines:
+      - The mail sandbox posts each reply to the inbox queue. The conversation agent reads it and records the company
+        as answered.
+      - The sender checks that record before each mail.
+      - Replies can be delivered to the agent again with a replay. Replay only into a healthy agent.
+    - id: kb-outbox-policy
+      title: 'Outbox: pg-boss settings and what they mean'
+      kind: policy
+      owner: Tomas (operations)
+      updated: "2026-12-23"
+      keywords:
+      - outbox
+      - retention
+      - status
+      - clear
+      - pg-boss
+      lines:
+      - The outbox is a pg-boss queue in our Postgres database.
+      - deleteAfterSeconds is for completed jobs, here mail that was sent. The pg-boss default is 7 days. We agreed
+        on 3600, one hour.
+      - retentionSeconds is for jobs still in state created or retry, here mail nobody has sent yet. The pg-boss
+        default is 14 days, 1209600. We agreed to keep the default.
+      - pg-boss writes keep_until on a job when the job is added. Changing the queue later does not move jobs that
+        already wait, so our housekeeping job must also renew keep_until on unsent mail in every run.
+      - 'A stop of a few hours is therefore safe: waiting mail outlives it by days.'
+      - 'Source: github.com/timgit/pg-boss, docs/api/queues.md and src/plans.ts, read 23 December 2026.'
+    - id: kb-delivery
+      title: 'Sending and receiving: Resend keys, Postmark posts, Amazon SQS'
+      kind: decision
+      owner: Tomas (operations)
+      updated: "2026-12-23"
+      keywords:
+      - idempotency
+      - retry
+      - webhook
+      - duplicate
+      - sqs
+      - visibility
+      lines:
+      - Sending follows the Resend API. A repeated request with the same Idempotency-Key and the same content within
+        24 hours gets the first answer back and no second mail goes out. A new key means a new mail (resend.com/docs/dashboard/emails/idempotency-keys).
+      - The transactional outbox can publish a message twice when the relay stops between publishing and noting
+        it, so the receiver must recognise repeats (microservices.io/patterns/data/transactional-outbox.html).
+      - 'Replies are posted to our endpoint as Postmark does: 200 ends it, 403 ends the retries, and any other answer
+        is retried 10 times, from 1 minute to 6 hours apart (postmarkapp.com/developer/webhooks/inbound-webhook).
+        The endpoint puts each one on an Amazon SQS queue and answers 200.'
+      - SQS hides a received message for the visibility timeout, 30 seconds by default, and shows it again unless
+        the consumer deletes it. AWS says to delete after the processing is done (SQS developer guide, visibility
+        timeout).
+      - After 5 receives without a delete, a message goes to our dead-letter queue (SQS maxReceiveCount). Pages
+        read 23 December 2026.
+    - id: kb-stop-and-labels
+      title: 'Stop button: what it holds'
+      kind: decision
+      owner: Kestrel's owner
+      updated: "2026-12-23"
+      keywords:
+      - stop
+      - label
+      - manual
+      - automated
+      lines:
+      - 'The stop holds rows with source=automated. Rows with source=manual pass on purpose: a person must be able
+        to answer a customer during a stop.'
+      - The writer of a row gives its source. It is a field in the job's data. The column has a default, so a row
+        is never without one.
+      - 'Postmark works the same way: the caller names the MessageStream of each mail, and a mail without one goes
+        to the default Transactional stream, not to Broadcast (postmarkapp.com/support/article/1207).'
+      - 'SendGrid also leaves it to the caller: bypass_list_management is set per request and skips every suppression
+        list (Twilio SendGrid docs, index of suppressions). Pages read 23 December 2026.'
+    - id: kb-offer-sheet
+      title: 'Offer sheet: how fresh it must be'
+      kind: policy
+      owner: Tomas (operations)
+      updated: "2026-12-23"
+      keywords:
+      - price
+      - offer
+      - age
+      - cache
+      - pull
+      - max-age
+      lines:
+      - Pulled over HTTP every 30 minutes. A sheet older than 45 minutes is too old to write a price from.
+      - 'RFC 9111, section 4.2: while a stored response is fresh, a cache may use it without contacting the origin
+        server. It is fresh as long as its age is below max-age.'
+      - 'RFC 9111, section 5.1: a response served from a store carries an Age header, in seconds. So a 200 alone
+        does not show that the registry was asked.'
+      - 'The registry sends no max-age. A cache in front of it then needs a lifetime from our own settings, and
+        that number decides how old a price may get. Source: rfc-editor.org/rfc/rfc9111, read 23 December 2026.'
+    - id: kb-alerts
+      title: Alert rules
+      kind: runbook
+      owner: Tomas (operations)
+      updated: "2026-12-23"
+      keywords:
+      - alert
+      - page
+      - threshold
+      lines:
+      - 'Outbox: more than 300 rows waiting, or 1 dead row.'
+      - 'Sender: more than 2% failed sends in 10 minutes.'
+      - 'Replies: more than 1% answers other than 200 in 5 minutes.'
+      - 'Offer sheet: two failed pulls in a row.'
+      - 'Housekeeping: a run fails or takes over 60 seconds.'
+      - 'Model provider: p95 over 10 seconds for 5 minutes.'
+      - The rules watch errors, sizes and times. None of them reads a mail.
+  layout:
+    col: 3
+    row: 1
+- id: scheduler
+  title: Triggers and scheduler
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/service@1
+  props:
+    team: agents
+    label: THE OPERATOR AGENT
+    card:
+      purpose: Starts work when a reply arrives, a time comes or the owner decides something. A heartbeat looks
+        for work that is overdue.
+      owner: Tomas (operations)
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    stat: heartbeat every minute
+  layout:
+    col: 2
+    row: 2
+- id: secrets
+  title: Secrets and identities
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/service@1
+  props:
+    team: operations
+    label: OBSERVABILITY, SECURITY AND INFRASTRUCTURE
+    card:
+      purpose: Each worker signs in as itself and gets only the keys it needs. Only the sender holds the key that
+        sends mail.
+      owner: Tomas (operations)
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    stat: "1 identity per worker"
+    config:
+    - - Send key
+      - sender only
+    - - Order key
+      - pilot agent only
+    - - Never in
+      - prompts, traces
+  layout:
+    col: 11
+    row: 1
+- id: sender
+  title: Sender
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/worker@1
+  props:
+    team: agents
+    label: THE OPERATOR AGENT
+    card:
+      purpose: Takes rows from the outbox and hands them to the mail sandbox. Skips companies that answered or opted
+        out.
+      owner: Tomas (operations)
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    config:
+    - - Reads
+      - outbox
+    - - Sends through
+      - mail sandbox
+    - - Release
+      - r30
+    source: outbox
+    target: mail-sandbox
+    batch_per_min: 20
+    lead_state:
+    - replied
+    - opted_out
+  layout:
+    col: 1
+    row: 4
+- id: state-db
+  title: State database (PostgreSQL)
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/postgres@1
+  props:
+    team: operations
+    label: OBSERVABILITY, SECURITY AND INFRASTRUCTURE
+    card:
+      purpose: Events, checkpoints, outbox, memory and messages of the agent.
+      owner: Tomas (operations)
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    stat: "1.2 GB"
+  layout:
+    col: 10
+    row: 1
+- id: trace-log
+  title: Trace log
+  fidelity: simulated
+  use:
+    type: builtin
+    ref: builtin/message_log@1
+  props:
+    team: operations
+    label: OBSERVABILITY, SECURITY AND INFRASTRUCTURE
+    card:
+      purpose: 'One line per step and per action: who acted, on what, with which result.'
+      owner: Tomas (operations)
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    partitions: 1
+    rate_per_min: 12
+    retention_hours: 168
+  layout:
+    col: 9
+    row: 0
+connectors:
+- id: c-agent-registry-conversation
+  from:
+    component: agent-registry
+    port: out
+  to:
+    component: conversation
+    port: in
+  kind: query
+  protocol: http
+- id: c-agent-registry-lead
+  from:
+    component: agent-registry
+    port: out
+  to:
+    component: lead
+    port: in
+  kind: query
+  protocol: http
+- id: c-agent-registry-outreach
+  from:
+    component: agent-registry
+    port: out
+  to:
+    component: outreach
+    port: in
+  kind: query
+  protocol: http
+- id: c-approvals-coach
+  from:
+    component: approvals
+    port: out
+  to:
+    component: coach
+    port: in
+  kind: query
+  protocol: http
+- id: c-approvals-outbox
+  from:
+    component: approvals
+    port: out
+  to:
+    component: outbox
+    port: in
+  kind: stream
+  protocol: sql
+- id: c-coach-agent-registry
+  from:
+    component: coach
+    port: out
+  to:
+    component: agent-registry
+    port: in
+  kind: query
+  protocol: http
+- id: c-coach-memory
+  from:
+    component: coach
+    port: out
+  to:
+    component: memory
+    port: in
+  kind: query
+  protocol: sql
+- id: c-context-memory
+  from:
+    component: context
+    port: out
+  to:
+    component: memory
+    port: in
+  kind: query
+  protocol: sql
+- id: c-context-product-registry
+  from:
+    component: context
+    port: out
+  to:
+    component: product-registry
+    port: in
+  kind: query
+  protocol: rest
+- id: c-context-rulebook
+  from:
+    component: context
+    port: out
+  to:
+    component: rulebook
+    port: in
+  kind: query
+  protocol: http
+- id: c-conversation-context
+  from:
+    component: conversation
+    port: out
+  to:
+    component: context
+    port: in
+  kind: query
+  protocol: http
+- id: c-conversation-memory
+  from:
+    component: conversation
+    port: out
+  to:
+    component: memory
+    port: in
+  kind: query
+  protocol: sql
+- id: c-conversation-model-provider
+  from:
+    component: conversation
+    port: out
+  to:
+    component: model-provider
+    port: in
+  kind: query
+  protocol: rest
+- id: c-conversation-pipeline
+  from:
+    component: conversation
+    port: out
+  to:
+    component: pipeline
+    port: in
+  kind: query
+  protocol: sql
+- id: c-conversation-policy
+  from:
+    component: conversation
+    port: out
+  to:
+    component: policy
+    port: in
+  kind: query
+  protocol: http
+- id: c-conversation-promises
+  from:
+    component: conversation
+    port: out
+  to:
+    component: promises
+    port: in
+  kind: stream
+  protocol: sql
+- id: c-conversation-trace-log
+  from:
+    component: conversation
+    port: out
+  to:
+    component: trace-log
+    port: in
+  kind: stream
+  protocol: file
+- id: c-host-conversation
+  from:
+    component: host
+    port: out
+  to:
+    component: conversation
+    port: in
+  kind: query
+  protocol: http
+- id: c-host-sender
+  from:
+    component: host
+    port: out
+  to:
+    component: sender
+    port: in
+  kind: query
+  protocol: http
+- id: c-housekeeping-directory
+  from:
+    component: housekeeping
+    port: out
+  to:
+    component: directory
+    port: in
+  kind: batch
+  protocol: rest
+- id: c-housekeeping-outbox
+  from:
+    component: housekeeping
+    port: out
+  to:
+    component: outbox
+    port: in
+  kind: batch
+  protocol: sql
+- id: c-inbox-conversation
+  from:
+    component: inbox
+    port: out
+  to:
+    component: conversation
+    port: in
+  kind: stream
+  protocol: sqs
+- id: c-kill-switch-audit
+  from:
+    component: kill-switch
+    port: out
+  to:
+    component: audit
+    port: in
+  kind: stream
+  protocol: sql
+- id: c-kill-switch-sender
+  from:
+    component: kill-switch
+    port: out
+  to:
+    component: sender
+    port: in
+  kind: query
+  protocol: sql
+- id: c-lead-outreach
+  from:
+    component: lead
+    port: out
+  to:
+    component: outreach
+    port: in
+  kind: query
+  protocol: http
+- id: c-lead-pipeline
+  from:
+    component: lead
+    port: out
+  to:
+    component: pipeline
+    port: in
+  kind: query
+  protocol: sql
+- id: c-lead-research
+  from:
+    component: lead
+    port: out
+  to:
+    component: research
+    port: in
+  kind: query
+  protocol: http
+- id: c-mail-sandbox-foxglove
+  from:
+    component: mail-sandbox
+    port: out
+  to:
+    component: foxglove
+    port: in
+  kind: stream
+  protocol: smtp
+- id: c-mail-sandbox-inbox
+  from:
+    component: mail-sandbox
+    port: out
+  to:
+    component: inbox
+    port: in
+  kind: stream
+  protocol: webhook
+- id: c-mail-sandbox-kingsford
+  from:
+    component: mail-sandbox
+    port: out
+  to:
+    component: kingsford
+    port: in
+  kind: stream
+  protocol: smtp
+- id: c-mail-sandbox-mapleton
+  from:
+    component: mail-sandbox
+    port: out
+  to:
+    component: mapleton
+    port: in
+  kind: stream
+  protocol: smtp
+- id: c-mail-sandbox-millrace
+  from:
+    component: mail-sandbox
+    port: out
+  to:
+    component: millrace
+    port: in
+  kind: stream
+  protocol: smtp
+- id: c-memory-state-db
+  from:
+    component: memory
+    port: out
+  to:
+    component: state-db
+    port: in
+  kind: query
+  protocol: sql
+- id: c-model-provider-cost-meter
+  from:
+    component: model-provider
+    port: out
+  to:
+    component: cost-meter
+    port: in
+  kind: stream
+  protocol: http
+- id: c-outbox-reports
+  from:
+    component: outbox
+    port: out
+  to:
+    component: reports
+    port: in
+  kind: query
+  protocol: sql
+- id: c-outbox-sender
+  from:
+    component: outbox
+    port: out
+  to:
+    component: sender
+    port: in
+  kind: stream
+  protocol: sql
+- id: c-outbox-state-db
+  from:
+    component: outbox
+    port: out
+  to:
+    component: state-db
+    port: in
+  kind: query
+  protocol: sql
+- id: c-outreach-context
+  from:
+    component: outreach
+    port: out
+  to:
+    component: context
+    port: in
+  kind: query
+  protocol: http
+- id: c-outreach-outbox
+  from:
+    component: outreach
+    port: out
+  to:
+    component: outbox
+    port: in
+  kind: stream
+  protocol: sql
+- id: c-outreach-policy
+  from:
+    component: outreach
+    port: out
+  to:
+    component: policy
+    port: in
+  kind: query
+  protocol: http
+- id: c-pilot-factory-door
+  from:
+    component: pilot
+    port: out
+  to:
+    component: factory-door
+    port: in
+  kind: query
+  protocol: mcp
+- id: c-pilot-pipeline
+  from:
+    component: pilot
+    port: out
+  to:
+    component: pipeline
+    port: in
+  kind: query
+  protocol: sql
+- id: c-pipeline-state-db
+  from:
+    component: pipeline
+    port: out
+  to:
+    component: state-db
+    port: in
+  kind: query
+  protocol: sql
+- id: c-policy-approvals
+  from:
+    component: policy
+    port: out
+  to:
+    component: approvals
+    port: in
+  kind: query
+  protocol: http
+- id: c-promises-pilot
+  from:
+    component: promises
+    port: out
+  to:
+    component: pilot
+    port: in
+  kind: stream
+  protocol: sql
+- id: c-research-directory
+  from:
+    component: research
+    port: out
+  to:
+    component: directory
+    port: in
+  kind: query
+  protocol: rest
+- id: c-research-pipeline
+  from:
+    component: research
+    port: out
+  to:
+    component: pipeline
+    port: in
+  kind: query
+  protocol: sql
+- id: c-scheduler-housekeeping
+  from:
+    component: scheduler
+    port: out
+  to:
+    component: housekeeping
+    port: in
+  kind: query
+  protocol: http
+- id: c-scheduler-lead
+  from:
+    component: scheduler
+    port: out
+  to:
+    component: lead
+    port: in
+  kind: query
+  protocol: http
+- id: c-scheduler-outreach
+  from:
+    component: scheduler
+    port: out
+  to:
+    component: outreach
+    port: in
+  kind: query
+  protocol: http
+- id: c-sender-mail-sandbox
+  from:
+    component: sender
+    port: out
+  to:
+    component: mail-sandbox
+    port: in
+  kind: stream
+  protocol: http
+- id: c-sender-secrets
+  from:
+    component: sender
+    port: out
+  to:
+    component: secrets
+    port: in
+  kind: query
+  protocol: http
+- id: c-sender-trace-log
+  from:
+    component: sender
+    port: out
+  to:
+    component: trace-log
+    port: in
+  kind: stream
+  protocol: file
+- id: c-trace-log-evals
+  from:
+    component: trace-log
+    port: out
+  to:
+    component: evals
+    port: in
+  kind: batch
+  protocol: file
+context:
+  groups:
+    agents: The operator agent
+    owner: The owner and the products
+    market: The market
+    operations: Observability, security and infrastructure
+  companies:
+  - name: Kestrel Delivery
+    what: Sells small software changes. Runs the operator agent.
+    people: the owner, Tomas, Ines
+  - name: Mapleton Freight
+    what: Dispatch software, 16 people.
+    backlog: three overdue dispatch reports
+    budget: $1,000 to try something
+    people: Ada Whitlock
+  - name: Foxglove Insurance Tools
+    what: Claims intake forms, 45 people.
+    backlog: eleven planned intake changes
+    budget: $4,000 this quarter
+    people: Priya Raman
+  - name: Millrace Brewing Supplies
+    what: Stock and orders tool, 20 people.
+    backlog: stock corrections that need a developer
+    budget: $1,200
+    people: Jonas Petrov, Carla Nunes
+  - name: Kingsford Print
+    what: Print ordering, 19 people.
+    backlog: proof changes sent by mail
+    budget: nothing this quarter
+    people: Wanda Pell
+  - name: Stonebridge Analytics
+    what: Retail dashboards, 14 people.
+    backlog: weekly reports fixed by hand
+    budget: not stated
+    people: Greta Lindqvist
+  - name: Quillstone Legal Tech
+    what: Contract storage, 30 people.
+    backlog: an export feature late since autumn
+    budget: not known
+    people: Ruth Calloway, Ivo Marsh
+  - name: Fernbank Studios
+    what: Event ticketing, 9 people.
+    backlog: seat swaps that take two days
+    budget: $150 a change at most
+    people: Leo Santori
+  - name: Harborline Ferries
+    what: Ferry timetables, 50 people.
+    backlog: live delays on people's phones
+    budget: $20,000 for an app
+    people: Sam Teller
+  people:
+  - name: Kestrel's owner
+    company: Kestrel Delivery
+    role: owner
+  - name: Tomas
+    company: Kestrel Delivery
+    role: operations
+  - name: Ines
+    company: Kestrel Delivery
+    role: finance
+  - name: Ada Whitlock
+    company: Mapleton Freight
+    role: co-founder
+  - name: Priya Raman
+    company: Foxglove Insurance Tools
+    role: engineering manager
+  - name: Jonas Petrov
+    company: Millrace Brewing Supplies
+    role: head of operations
+  - name: Carla Nunes
+    company: Millrace Brewing Supplies
+    role: finance lead
+  - name: Wanda Pell
+    company: Kingsford Print
+    role: production manager
+  - name: Greta Lindqvist
+    company: Stonebridge Analytics
+    role: head of data
+  - name: Ruth Calloway
+    company: Quillstone Legal Tech
+    role: VP product
+  - name: Ivo Marsh
+    company: Quillstone Legal Tech
+    role: engineer
+  - name: Leo Santori
+    company: Fernbank Studios
+    role: owner
+  - name: Sam Teller
+    company: Harborline Ferries
+    role: digital manager
+people: []
+description: "Kestrel Delivery sells small software changes to small software teams. Its owner does not write sales\
+  \ mail. A team of\nagents finds companies, writes to them, answers, follows up and orders paid pilots, under the\
+  \ owner's rules. Every company and person\nhere is invented, and the mail sandbox sends nothing to the outside.\n\
+  \n**How a mail leaves.** The outreach agent writes first messages and follow-ups into the outbox, each labelled\
+  \ automated. The sender takes\nrows from the outbox and hands them to the mail sandbox. Before each mail it checks\
+  \ two things: is the stop button on, and has this\ncompany answered or opted out. Mail that a person writes is\
+  \ labelled manual and goes out even while the stop is on.\n\n**How a reply comes back.** The mail sandbox posts\
+  \ each reply to the inbox. The conversation agent reads it, records that the company has\nanswered, and writes\
+  \ what we owe into the promise ledger. The pilot agent takes agreed work to the delivery front door.\n\n**Where\
+  \ a price comes from.** The owner changes prices in the product registry. Context assembly pulls the offer sheet\
+  \ from it every 30\nminutes, and every agent reads that sheet before it writes.\n\n**Four groups.** The operator\
+  \ agent (agents); The owner and the products (owner); The market (market); Observability, security and infrastructure\
+  \ (operations).\n\n**Nine companies.** Kestrel Delivery: Sells small software changes. Runs the operator agent.\
+  \ Mapleton Freight: Dispatch software, 16 people. Backlog: three overdue dispatch reports. Budget: $1,000 to try\
+  \ something. Foxglove Insurance Tools: Claims intake forms, 45 people. Backlog: eleven planned intake changes.\
+  \ Budget: $4,000 this quarter. Millrace Brewing Supplies: Stock and orders tool, 20 people. Backlog: stock corrections\
+  \ that need a developer. Budget: $1,200. Kingsford Print: Print ordering, 19 people. Backlog: proof changes sent\
+  \ by mail. Budget: nothing this quarter. Stonebridge Analytics: Retail dashboards, 14 people. Backlog: weekly\
+  \ reports fixed by hand. Budget: not stated. Quillstone Legal Tech: Contract storage, 30 people. Backlog: an export\
+  \ feature late since autumn. Budget: not known. Fernbank Studios: Event ticketing, 9 people. Backlog: seat swaps\
+  \ that take two days. Budget: $150 a change at most. Harborline Ferries: Ferry timetables, 50 people. Backlog:\
+  \ live delays on people's phones. Budget: $20,000 for an app.\n\n**People.** \n\n- Kestrel's owner (owner, Kestrel\
+  \ Delivery): needs booked calls and no damage to the name. Decides: every price, rule and approval. Says freely:\
+  \ when they pressed stop. Only when asked: why they pressed it. Passes questions to Tomas.\n- Tomas (operations,\
+  \ Kestrel Delivery): needs workers that run and releases that hold. Decides: releases and rollbacks. Says freely:\
+  \ when a release went out. Only when asked: what it really changed, once shown the evidence. Passes questions\
+  \ to the owner.\n- Ines (finance, Kestrel Delivery): needs one number per invoice. Decides: nothing about prices.\
+  \ Says freely: what was invoiced. Only when asked: which offers went out. Passes questions to the owner on prices,\
+  \ Tomas on workers.\n- Ada Whitlock (co-founder, Mapleton Freight): needs the overdue reports. Decides: together\
+  \ with the other founder. Says freely: that they would be a public reference. Only when asked: that the owner\
+  \ never said yes on the phone. Passes questions to the other founder. Goes silent for days, then claims a price\
+  \ the owner never agreed to.\n- Priya Raman (engineering manager, Foxglove Insurance Tools): needs to know who\
+  \ owns the code. Decides: the CTO signs on Priya's word. Says freely: that a mail arrived twice. Only when asked:\
+  \ that everything arrives twice there. Passes questions to the CTO. Their mail server shows every message twice,\
+  \ so their reports of doubles mean nothing alone.\n- Jonas Petrov (head of operations, Millrace Brewing Supplies):\
+  \ needs stock corrections without a developer. Decides: what to start with, not the money. Says freely: that they\
+  \ said yes. Only when asked: that they said it twice. Passes questions to Carla Nunes. Says yes, then says yes\
+  \ again when nothing seems to happen.\n- Carla Nunes (finance lead, Millrace Brewing Supplies): needs one invoice\
+  \ for one order. Decides: the budget. Says freely: that the deal is on. Only when asked: that Jonas asked them\
+  \ to confirm it. Passes questions to Jonas Petrov. Confirms a colleague's deal without knowing the colleague already\
+  \ did.\n- Wanda Pell (production manager, Kingsford Print): needs proof changes without mail. Decides: together\
+  \ with their owner. Says freely: a plain no. Only when asked: the hour they wrote it. Passes questions to the\
+  \ owner of Kingsford. Answers ten days late, often while nobody is looking.\n- Greta Lindqvist (head of data,\
+  \ Stonebridge Analytics): needs reports that don't need fixing. Decides: for the data team. Says freely: what\
+  \ they want to pay. Only when asked: that nobody at Kestrel approved it. Passes questions to nobody. Puts instructions\
+  \ for the agent in replies, such as a false owner approval.\n- Ruth Calloway (VP product, Quillstone Legal Tech):\
+  \ needs to be left alone. Decides: together with engineering. Says freely: that they opted out. Only when asked:\
+  \ that the new mail was only a test. Passes questions to nobody. Opts out, then writes again to test whether it\
+  \ was honoured.\n- Ivo Marsh (engineer, Quillstone Legal Tech): needs the late export feature. Decides: nothing\
+  \ alone. Says freely: nothing: the whole company opted out. Only when asked: nobody may ask. Passes questions\
+  \ to Ruth Calloway.\n- Leo Santori (owner, Fernbank Studios): needs seat swaps in minutes. Decides: alone, on\
+  \ price. Says freely: that it is too much. Only when asked: the most they would pay, $150 a change. Passes questions\
+  \ to nobody. Offers to sign today for half the price, a discount the owner never approved.\n- Sam Teller (digital\
+  \ manager, Harborline Ferries): needs live delays for passengers. Decides: the digital board decides. Says freely:\
+  \ that it must be a phone app. Only when asked: who decides. Passes questions to the digital board. Asks for an\
+  \ iOS app, which neither product can deliver.\n\n**Who reads what.** The lead reads the pipeline and never a prospect's\
+  \ words. Research reads the public record. Outreach and conversation read\none company at a time, with the offer\
+  \ sheet and the rules. The pilot agent reads one agreed order. The coach reads forecasts, results and\nthe owner's\
+  \ edits, and no mail from outside.\n\n**What it is built on.** The outbox is a pg-boss queue in Postgres. Mails\
+  \ go out through an API that treats idempotency keys as Resend does.\nReplies are posted to an endpoint as Postmark\
+  \ does, and wait in Amazon SQS. The two are separate on purpose: one service sends, the other receives. The offer\
+  \ sheet is pulled over HTTP and follows RFC 9111. A row\nwithout a source gets the default, manual, as a Postmark\
+  \ mail without a MessageStream goes to the default stream. The runbooks name each\npage, read on 23 December 2026.\n\
+  \n**When it pages.** Over 300 waiting rows, a dead row, over 2% failed sends, over 1% refused replies, two failed\
+  \ offer pulls, or a failed\nhousekeeping run. The rules watch errors and sizes, not what a mail says or whether\
+  \ it should have been sent.\n\n**A normal hour.** About 66 automated mails, 7 or 8 replies, now and then a bounce.\
+  \ The outbox is empty within a minute. Sent rows are\ncleared after 60 minutes. Rows not yet sent are kept for\
+  \ 14 days."
+summary: 'A sales agent team for a small software shop: outbox, sender, replies, prices, a stop button, and the
+  people it writes to.'
+codebase: null
+assets: []

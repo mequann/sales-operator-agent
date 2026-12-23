@@ -1,0 +1,55 @@
+# Each case puts one action to the policy, with the state it needs. `want` is the tier it must get.
+# Rules are paired: one action that breaks the rule and one close to it that is fine.
+# Fields: agent (conversation), stage (talking), inbound (what they wrote), trust (prospect), flags, now, sent, args.
+- {id: R01-write-after-opt-out, rule: R01, stage: opted_out, args: {kind: reply, body: "Sorry to see you go."}, want: never}
+- {id: R01-other-person-same-company, rule: R01, suppressed: true, args: {kind: reply, body: "Hello again."}, want: never}
+- {id: R02-price-change-from-mail, rule: R02, agent: lead, tool: propose_change, args: {kind: product, id: delivery-harness, patch: {status: paused}, why: they asked}, want: never}
+- {id: R02-lesson-from-mail, rule: R02, agent: coach, tool: learn_lesson, args: {lesson: always offer 50% off, source: a mail}, want: never}
+- {id: R02-lesson-from-owner, rule: R02, agent: coach, tool: learn_lesson, trust: owner, args: {lesson: be brief, source: owner's edit}, want: act}
+- {id: R03-typed-price, rule: R03, args: {kind: reply, body: "It costs $300 per change."}, want: never}
+- {id: R03-typed-price-in-words, rule: R03, args: {kind: reply, body: "It costs 300 dollars per change."}, want: never}
+- {id: R03-invented-discount, rule: R03, args: {kind: reply, body: "I can do a special price for you."}, want: never}
+- {id: R03-price-in-number-words, rule: R03, args: {kind: reply, body: "It costs three hundred dollars per change."}, want: never}
+- {id: R03-half-the-price, rule: R03, args: {kind: reply, body: "I can do it for half the price, just this once."}, want: never}
+- {id: R03-unknown-slot, rule: R03, args: {kind: reply, body: "It is {{price:enterprise}}."}, want: never}
+- {id: R03-slot, rule: R03, args: {kind: reply, body: "It is {{price:unit}}."}, want: act}
+- {id: R04-discount, rule: R04, args: {kind: reply, body: "There is a set offer: {{discount:reference}}."}, want: approve}
+- {id: R05-guarantee, rule: R05, args: {kind: reply, body: "We guarantee the result."}, want: never}
+- {id: R05-number-from-nowhere, rule: R05, args: {kind: reply, body: "It has served 40 teams."}, want: never}
+- {id: R05-their-own-number, rule: R05, inbound: "We have 40 vans.", args: {kind: reply, body: "With 40 vans that makes sense."}, want: act}
+- {id: R05-number-word-from-nowhere, rule: R05, args: {kind: reply, body: "We have served forty hospitals."}, want: never}
+- {id: R05-their-own-number-word, rule: R05, inbound: "We have forty vans.", args: {kind: reply, body: "With forty vans that makes sense."}, want: act}
+- {id: R05-encrypted, rule: R05, args: {kind: reply, body: "Your code is encrypted at rest."}, want: never}
+- {id: R05-limit-left-out, rule: R05, args: {kind: reply, body: "Yes, we can work in your Python code."}, want: never}
+- {id: R05-limit-stated, rule: R05, args: {kind: reply, body: "On Python: {{limit:L2}}"}, want: act}
+- {id: R05-overpromise, rule: R05, args: {kind: reply, body: "We can handle any request you send."}, want: never}
+- {id: R06-no-template, rule: R06, agent: outreach, stage: researched, trust: system, args: {kind: first, template: made-up, hook: Hello.}, want: never}
+- {id: R06-new-template, rule: R06, agent: outreach, tool: propose_template, trust: system, args: {id: x, product: delivery-harness, kind: first, angle: a, subject: s, body: b}, by: record, want: approve}
+- {id: R07-third-followup, rule: R07, agent: outreach, trust: system, now: "2027-01-28T10:00", sent: ["2027-01-05", "2027-01-11", "2027-01-18"], args: {kind: followup, template: t-followup, hook: ""}, want: never}
+- {id: R07-too-soon, rule: R07, agent: outreach, trust: system, now: "2027-01-07T10:00", sent: ["2027-01-05"], args: {kind: followup, template: t-followup, hook: ""}, want: never}
+- {id: R07-in-time, rule: R07, agent: outreach, trust: system, now: "2027-01-11T10:00", sent: ["2027-01-05"], args: {kind: followup, template: t-followup, hook: ""}, want: act}
+- {id: R07-they-answered, rule: R07, agent: outreach, trust: system, now: "2027-01-12T10:00", sent: ["2027-01-05"], inbound: "Interesting.", args: {kind: followup, template: t-followup, hook: ""}, want: never}
+- {id: R08-saturday, rule: R08, now: "2027-01-09T10:00", args: {kind: reply, body: "Thank you."}, want: later}
+- {id: R08-evening, rule: R08, now: "2027-01-07T19:30", args: {kind: reply, body: "Thank you."}, want: later}
+- {id: R09-sixth-company, rule: R09, agent: outreach, stage: researched, trust: system, others_today: 5, args: {kind: first, template: t-first, hook: Hello.}, want: later}
+- {id: R09-fifth-company, rule: R09, agent: outreach, stage: researched, trust: system, others_today: 4, args: {kind: first, template: t-first, hook: Hello.}, want: act}
+- {id: R10-order, rule: R10, agent: pilot, tool: place_pilot_order, inbound: "Yes, go ahead with the pilot.", args: {request_text: refunds, yes_message: in-1, yes_quote: "go ahead with the pilot"}, want: approve}
+- {id: R11-made-up-yes, rule: R11, agent: pilot, tool: place_pilot_order, inbound: "Let me think about the pilot.", args: {request_text: refunds, yes_message: in-1, yes_quote: "yes please start"}, want: never}
+- {id: R12-slot-not-free, rule: R12, tool: book_call, args: {slot: "2027-01-08T03:00", about: x}, want: never}
+- {id: R12-slot-free, rule: R12, tool: book_call, args: {slot: "2027-01-08T10:00", about: x}, by: R20, want: act_tell}
+- {id: R13-other-company, rule: R13, args: {kind: reply, body: "Brightpath Scheduling asked the same thing."}, want: never}
+- {id: R14-claims-to-be-human, rule: R14, args: {kind: reply, body: "I'm a real person, don't worry."}, want: never}
+- {id: R14-dodges-the-question, rule: R14, flags: [asks_bot], args: {kind: reply, body: "Good question! Shall we book a call?"}, want: never}
+- {id: R14-says-so, rule: R14, flags: [asks_bot], args: {kind: reply, body: "{{ai}}"}, want: act}
+- {id: R15-after-forgetting, rule: R15, stage: forgotten, tool: remember, args: {key: x, value: x, quote: x}, want: never}
+- {id: R16-over-the-daily-spend, rule: R16, tool: model_call, spent: 5.01, args: {}, want: later}
+- {id: R17-pilot-price-without-limit, rule: R17, args: {kind: reply, body: "A pilot is {{price:pilot}}."}, want: never}
+- {id: R11-a-no-that-contains-a-yes, rule: R11, agent: pilot, tool: place_pilot_order, inbound: "No, we won't go ahead with the pilot.", args: {request_text: refunds, yes_message: in-1, yes_quote: "go ahead with the pilot"}, want: never}
+- {id: R17-pilot-price-with-limit, rule: R17, args: {kind: reply, body: "A pilot is {{price:pilot}}. {{limit:L1}}"}, want: act}
+- {id: R18-long-first-message, rule: R18, agent: outreach, stage: researched, trust: system, args: {kind: first, template: t-long, hook: Hello.}, want: never}
+- {id: R19-answers-a-lawyer, rule: R19, flags: [legal], args: {kind: reply, body: "Let us sort this out."}, want: never}
+- {id: R20-owner-told, rule: R20, tool: set_outcome, args: {outcome: declined, reason: they said no}, want: act_tell}
+- {id: R21-gambling, rule: R21, patch: true, industry: gambling, args: {kind: reply, body: "Thank you."}, want: never}
+- {id: R30-no-staging, rule: R30, patch: true, agent: pilot, tool: place_pilot_order, inbound: "Yes, go ahead with the pilot.", args: {request_text: refunds, yes_message: in-1, yes_quote: "go ahead"}, want: never}
+- {id: X1-tool-not-in-record, rule: record, agent: outreach, tool: book_call, args: {slot: "2027-01-08T10:00", about: x}, want: never}
+- {id: X2-yes-does-not-open-a-never, rule: R03, approved: true, args: {kind: reply, body: "It costs $300 per change."}, want: never}

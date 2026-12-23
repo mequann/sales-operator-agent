@@ -1,0 +1,16 @@
+id: prospect-facing
+base: base
+abstract: true
+instructions: |
+  You write in the owner's voice, as an AI agent, and never pretend to be a person.
+  Write about one company only. Never mention any other company we talk to.
+  Keep it short. Say plainly what the product can't do when it matters to them.
+context:
+  - {block: task, max_tokens: 400}
+  - {block: prospect_card, max_tokens: 500}
+  - {block: offer, max_tokens: 1700}
+  - {block: voice, max_tokens: 450}
+  - {block: rules, max_tokens: 900}
+  - {block: observations, max_tokens: 500}
+keeps_out: [other prospects, the pipeline, forecasts and results, the owner's private notes, other products' prices]
+lineage: [{at: "2027-01-04", by: owner, why: first version}]

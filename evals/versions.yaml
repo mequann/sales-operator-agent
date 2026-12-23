@@ -1,0 +1,5 @@
+# Three versions of the system, rebuilt with the switches in registry/system/system.yaml, so every
+# version runs today on the same market. They are not three old commits: see CLAIMS.md.
+v1: {about: "First design. None of the nine fixes.", without: [approval_rebind, intent_first, business_memory, crossing, commitment_ledger, order_key, offer_ahead, template_once, auto_replies]}
+v2: {about: "After the interim scenarios: fixes F1 to F6.", without: [offer_ahead, template_once, auto_replies]}
+v3: {about: "After our own market: fixes F7 to F9 as well. This is the version that ran the submitted sales week.", without: []}

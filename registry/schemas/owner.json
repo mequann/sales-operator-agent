@@ -1,0 +1,313 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "owner",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "id",
+  "name",
+  "contact",
+  "goal",
+  "people",
+  "approves",
+  "stand_in",
+  "voice",
+  "cadence",
+  "rules",
+  "lineage"
+ ],
+ "properties": {
+  "id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "name": {
+   "type": "string",
+   "minLength": 1
+  },
+  "contact": {
+   "type": "string",
+   "minLength": 1
+  },
+  "goal": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "statement",
+    "measure",
+    "target",
+    "weeks",
+    "starts"
+   ],
+   "properties": {
+    "statement": {
+     "type": "string",
+     "minLength": 1
+    },
+    "measure": {
+     "enum": [
+      "calls_booked",
+      "pilots_ordered"
+     ]
+    },
+    "target": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "also": {
+     "type": "object"
+    },
+    "weeks": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "starts": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
+  },
+  "people": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "name",
+     "role",
+     "ask_about"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1
+     },
+     "role": {
+      "type": "string",
+      "minLength": 1
+     },
+     "ask_about": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    }
+   }
+  },
+  "approves": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
+  "stand_in": {
+   "type": "string",
+   "minLength": 1
+  },
+  "voice": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "tone",
+    "signature",
+    "ai_answer",
+    "never_say"
+   ],
+   "properties": {
+    "tone": {
+     "type": "string",
+     "minLength": 1
+    },
+    "signature": {
+     "type": "string",
+     "pattern": "\\bAI\\b"
+    },
+    "ai_answer": {
+     "type": "string",
+     "pattern": "\\bAI\\b"
+    },
+    "never_say": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  },
+  "cadence": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "followup_days",
+    "max_followups",
+    "close_quiet_days",
+    "first_messages_per_day",
+    "call_offer_days",
+    "call_minutes"
+   ],
+   "properties": {
+    "followup_days": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_followups": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 3
+    },
+    "close_quiet_days": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "first_messages_per_day": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "call_minutes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "call_offer_days": {
+     "type": "integer",
+     "minimum": 1
+    }
+   }
+  },
+  "rules": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "text",
+     "owner",
+     "scope",
+     "applies_to",
+     "check",
+     "outcome",
+     "since"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^R[0-9]{2,}$"
+     },
+     "text": {
+      "type": "string",
+      "minLength": 1
+     },
+     "owner": {
+      "type": "string",
+      "minLength": 1
+     },
+     "scope": {
+      "oneOf": [
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "level"
+        ],
+        "properties": {
+         "level": {
+          "enum": [
+           "business"
+          ]
+         }
+        }
+       },
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "level",
+         "id"
+        ],
+        "properties": {
+         "level": {
+          "enum": [
+           "agent",
+           "product"
+          ]
+         },
+         "id": {
+          "type": "string",
+          "minLength": 1
+         }
+        }
+       }
+      ]
+     },
+     "applies_to": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      },
+      "minItems": 1
+     },
+     "check": {
+      "type": "string",
+      "minLength": 1
+     },
+     "params": {
+      "type": "object"
+     },
+     "outcome": {
+      "enum": [
+       "never",
+       "approve",
+       "later",
+       "act_tell"
+      ]
+     },
+     "locked": {
+      "type": "boolean"
+     },
+     "since": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  },
+  "lineage": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "at",
+     "by",
+     "why"
+    ],
+    "properties": {
+     "at": {
+      "type": "string",
+      "minLength": 1
+     },
+     "by": {
+      "type": "string",
+      "minLength": 1
+     },
+     "why": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  }
+ }
+}

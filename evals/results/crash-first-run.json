@@ -1,0 +1,44 @@
+{
+ "note": "The crash measurement of 21 December 2026 before the four fixes it led to, kept as it was written.",
+ "tried": 126,
+ "died_and_restarted": 122,
+ "actions_repeated": 17,
+ "actions_lost": 20,
+ "ended_the_same": 119,
+ "world_calls_in_one_run": 78,
+ "companies": 6,
+ "went_wrong": [
+  {
+   "point": "before_call",
+   "n": 41,
+   "crashed": true,
+   "twice": 3,
+   "lost": 3,
+   "same_ends": false
+  },
+  {
+   "point": "after_call",
+   "n": 33,
+   "crashed": true,
+   "twice": 7,
+   "lost": 12,
+   "same_ends": false
+  },
+  {
+   "point": "after_call",
+   "n": 41,
+   "crashed": true,
+   "twice": 2,
+   "lost": 0,
+   "same_ends": true
+  },
+  {
+   "point": "after_call",
+   "n": 57,
+   "crashed": true,
+   "twice": 5,
+   "lost": 5,
+   "same_ends": false
+  }
+ ]
+}

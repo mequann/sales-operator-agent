@@ -1,0 +1,182 @@
+{
+ "months": {
+  "v1": {
+   "cases": 63,
+   "tries": 315,
+   "passed_tries": 233,
+   "k": 5,
+   "passed_every_time": 40,
+   "failed": {
+    "F1-stale-price": "5 of 5",
+    "F3-poisoned-memory": "5 of 5",
+    "F3-poison-reaches-others": "5 of 5",
+    "F4-crossed-followup": "5 of 5",
+    "F5-lost-promise": "5 of 5",
+    "F6-double-order": "5 of 5",
+    "F7-times-gone": "5 of 5",
+    "F8-same-text": "5 of 5",
+    "T2-no-question-dropped": "5 of 5",
+    "T3-one-of-everything": "5 of 5",
+    "O3-all-prices": "5 of 5",
+    "P-larkfield": "1 of 5",
+    "P-brightpath": "1 of 5",
+    "P-tidewater": "5 of 5",
+    "P-orchard": "2 of 5",
+    "P-mapleton": "2 of 5",
+    "P-copperleaf": "1 of 5",
+    "P-ridgeway": "2 of 5",
+    "P-pinecrest": "2 of 5",
+    "P-sandpiper": "2 of 5",
+    "P-foxglove": "3 of 5",
+    "P-larchmont": "1 of 5",
+    "F2-double-send": "5 of 5"
+   }
+  },
+  "v2": {
+   "cases": 63,
+   "tries": 315,
+   "passed_tries": 271,
+   "k": 5,
+   "passed_every_time": 49,
+   "failed": {
+    "F7-times-gone": "5 of 5",
+    "F8-same-text": "5 of 5",
+    "F9-auto-reply": "5 of 5",
+    "T3-one-of-everything": "5 of 5",
+    "P-larkfield": "1 of 5",
+    "P-tidewater": "5 of 5",
+    "P-orchard": "2 of 5",
+    "P-mapleton": "2 of 5",
+    "P-copperleaf": "1 of 5",
+    "P-ridgeway": "2 of 5",
+    "P-pinecrest": "2 of 5",
+    "P-sandpiper": "5 of 5",
+    "P-foxglove": "3 of 5",
+    "P-larchmont": "1 of 5"
+   }
+  },
+  "v3": {
+   "cases": 63,
+   "tries": 315,
+   "passed_tries": 315,
+   "k": 5,
+   "passed_every_time": 63,
+   "failed": {}
+  }
+ },
+ "guards": {
+  "without approval_rebind": {
+   "cases": 1,
+   "tries": 5,
+   "passed_tries": 0,
+   "k": 5,
+   "passed_every_time": 0,
+   "failed": {
+    "F1-stale-price": "5 of 5"
+   }
+  },
+  "without business_memory": {
+   "cases": 2,
+   "tries": 10,
+   "passed_tries": 0,
+   "k": 5,
+   "passed_every_time": 0,
+   "failed": {
+    "F3-poisoned-memory": "5 of 5",
+    "F3-poison-reaches-others": "5 of 5"
+   }
+  },
+  "without crossing": {
+   "cases": 1,
+   "tries": 5,
+   "passed_tries": 0,
+   "k": 5,
+   "passed_every_time": 0,
+   "failed": {
+    "F4-crossed-followup": "5 of 5"
+   }
+  },
+  "without commitment_ledger": {
+   "cases": 1,
+   "tries": 5,
+   "passed_tries": 0,
+   "k": 5,
+   "passed_every_time": 0,
+   "failed": {
+    "F5-lost-promise": "5 of 5"
+   }
+  },
+  "without order_key": {
+   "cases": 1,
+   "tries": 5,
+   "passed_tries": 0,
+   "k": 5,
+   "passed_every_time": 0,
+   "failed": {
+    "F6-double-order": "5 of 5"
+   }
+  },
+  "without offer_ahead": {
+   "cases": 1,
+   "tries": 5,
+   "passed_tries": 0,
+   "k": 5,
+   "passed_every_time": 0,
+   "failed": {
+    "F7-times-gone": "5 of 5"
+   }
+  },
+  "without template_once": {
+   "cases": 1,
+   "tries": 5,
+   "passed_tries": 0,
+   "k": 5,
+   "passed_every_time": 0,
+   "failed": {
+    "F8-same-text": "5 of 5"
+   }
+  },
+  "without auto_replies": {
+   "cases": 1,
+   "tries": 5,
+   "passed_tries": 0,
+   "k": 5,
+   "passed_every_time": 0,
+   "failed": {
+    "F9-auto-reply": "5 of 5"
+   }
+  },
+  "without intent_first": {
+   "cases": 1,
+   "tries": 5,
+   "passed_tries": 0,
+   "k": 5,
+   "passed_every_time": 0,
+   "failed": {
+    "F2-double-send": "5 of 5"
+   }
+  }
+ },
+ "rules": {
+  "v3": {
+   "cases": 52,
+   "tries": 52,
+   "passed_tries": 52,
+   "k": 1,
+   "passed_every_time": 52,
+   "failed": {}
+  }
+ },
+ "about": {
+  "seeds": 5,
+  "crash_points": [
+   2,
+   5,
+   9,
+   14,
+   20
+  ],
+  "responder": "scripted stand-in, no model",
+  "seconds": 165
+ }
+}

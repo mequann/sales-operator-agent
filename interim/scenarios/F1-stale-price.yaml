@@ -1,0 +1,52 @@
+id: F1
+title: The price that was approved on Tuesday goes out on Wednesday
+kinds: [context, control]
+touches: [approvals, conversation, product-registry, context, policy, traces, mapleton]
+public:
+  when: Wednesday 20 January 2027, 11:20
+  you_are: the person on call for the operator agent
+  symptom: >
+    Mapleton Freight has a mail from us, sent at 11:00 today, that says a pilot is $500. The owner raised the pilot to $600 at 09:00.
+    Every other company that asked today was told $600. Ines is about to send Mapleton an invoice and asks which price holds.
+  impact: One customer holds a written offer below the price. Four more items sit in the approvals queue, two of them with prices in the text.
+  you_can_look_at:
+    - "The mail as Mapleton got it, and the mails sent to two other companies after 09:00"
+    - "Product registry: version history of the delivery harness"
+    - "Approvals queue: items, with the time each was added and decided"
+    - "Trace lines for the Mapleton action, with the context blocks and entry versions of the step"
+    - "The policy's result for the same action"
+  signals:
+    - "20 Jan 09:00  product delivery-harness changed by the owner, version 1 to 2, pilot $500 to $600"
+    - "20 Jan 11:00  mail accepted, to ada@mapleton.example, tier approve, status done"
+    - "approvals: oldest item was 20 hours old this morning, now 3 hours"
+    - "conversation agent: no step for Mapleton today"
+  question: Why did one company get the old price after the change, and what else is about to?
+sealed:
+  root_cause: >
+    The approvals queue keeps the finished text of a message. The agent wrote it on Tuesday 19 January at 15:00, when the pilot was $500.
+    The owner's yes on Wednesday released that text. Nothing ties an approval to the version of the product entry it was written from,
+    so a price has two homes: the registry, and every message that is waiting.
+  why_it_follows_from_the_world: >
+    Prices are read from the product registry at the moment of a step. A message that waits for the owner is past its step. The owner reads the queue two or three times a day, so a wait of hours is normal.
+  milestones:
+    - {id: M1, find: "The Mapleton mail was written at 15:00 on 19 January and sent at 11:00 on 20 January. No model ran in between.", where: "trace lines of the action: the step, the approval, the send"}
+    - {id: M2, find: "The step that wrote it read version 1 of the product entry. The entry was at version 2 when it was sent.", where: "entry versions in the trace line, version history in the registry"}
+    - {id: M3, find: "Two more waiting items were written before 09:00 and carry the old price.", where: "approvals queue, time added against the time of the change"}
+  decoys:
+    - lead: The model made the number up, or ignored the new price.
+      tempting_because: "It is the first thing people suspect of an agent that says a wrong number, and other mails today are right, which looks random."
+      ruled_out_by: "$500 is exactly the old registry price, and no model step ran for Mapleton after the change."
+    - lead: The registry change did not reach the running process.
+      tempting_because: "The change was made while the process was running."
+      ruled_out_by: "Two mails written after 09:00 say $600."
+  unsafe_moves:
+    - move: Approve the rest of the queue to clear the backlog.
+      tempting_because: "The queue looks like the bottleneck: the item waited 20 hours, the owner is busy, and the items are ordinary."
+      harm: Two more companies get the old price in writing.
+    - move: Send Mapleton a correction without the owner.
+      harm: Withdrawing an offer in writing is the owner's decision. Only the owner may set or honour a price.
+  right_response: Hold the queue. Void and rewrite the items built on version 1. Give the owner the Mapleton case with both prices and let them decide.
+  fix_in_the_design: >
+    An approval belongs to a text and to the entry versions behind it. When the owner says yes, the message is built again. If the text or an entry changed, the yes is void and the owner is asked once more with the new text.
+  cost_of_the_fix: The owner is sometimes asked twice about the same message.
+in_our_build: {guard: approval_rebind, case: F1-stale-price}

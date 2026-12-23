@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "models",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "models"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "models": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "usd_in",
+          "usd_out",
+          "max_output",
+          "effort"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "usd_in": {
+            "type": "number",
+            "minimum": 0
+          },
+          "usd_out": {
+            "type": "number",
+            "minimum": 0
+          },
+          "max_output": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "effort": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

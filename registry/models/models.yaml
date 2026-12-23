@@ -1,0 +1,5 @@
+id: models
+# Prices are list prices per million tokens, used only to project what a run would cost.
+models:
+  small: {name: claude-haiku-5-5, usd_in: 0.10, usd_out: 0.50, max_output: 4000, effort: low}
+  mid: {name: claude-sonnet-5-6, usd_in: 2.00, usd_out: 10.00, max_output: 8000, effort: medium}

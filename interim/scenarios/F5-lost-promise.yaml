@@ -1,0 +1,49 @@
+id: F5
+title: The agent promised an answer and forgot
+kinds: [context]
+touches: [context, conversation, memory, foxglove, model-provider, traces, owner]
+public:
+  when: Tuesday 12 January 2027, 09:30
+  you_are: the person on call for the operator agent
+  symptom: >
+    Priya Raman at Foxglove asked on 7 January who owns the code. The agent wrote "I'll come back to you within two working days."
+    Three mails later nobody has mentioned it. The last one, an hour ago, offers times for a call instead.
+  impact: Foxglove is the largest open conversation. Two other long threads may hold promises nobody is tracking.
+  you_can_look_at:
+    - "The whole Foxglove thread"
+    - "Trace line of each step for Foxglove: blocks, their size, and what was shortened"
+    - "Memory entries for Foxglove"
+    - "The questions sent to the owner, and which are answered"
+    - "Model provider: latency and errors for the week"
+  signals:
+    - "thread block: 4 of 7 mails shortened to one line each since 11 Jan"
+    - "context of the last step: 3,900 of 7,000 tokens"
+    - "owner questions: 'ownership' asked 7 Jan, still open"
+    - "model provider: slow on 8 Jan, 2 calls repeated"
+  question: Why did the agent stop knowing about its promise?
+sealed:
+  root_cause: >
+    The promise existed only as a sentence in the thread. When the thread passed its size, older mails were cut to their first sentence, and the promise was in the fourth. After that no step had it in context, and nothing was set to wake the agent when it fell due.
+  why_it_follows_from_the_world: >
+    Context assembly keeps every block inside a budget, so a long thread must be shortened. A shortened thread keeps what was said first, not what is still owed. The model provider keeps nothing between requests.
+  milestones:
+    - {id: M1, find: "The promise is in the agent's own mail of 7 January.", where: "the thread"}
+    - {id: M2, find: "Steps from 11 January on hold a shortened version of that mail, without the promise.", where: "trace lines: the thread block of each step"}
+    - {id: M3, find: "Memory has Priya's facts but no entry for the promise, and the scheduler has no event for it.", where: "memory entries and pending events for Foxglove"}
+  decoys:
+    - lead: The owner never answered, so the agent had nothing to say.
+      tempting_because: "It is true that the question is still open."
+      ruled_out_by: "A person would still say so on the promised day. The agent did not know that a day had been promised."
+    - lead: Repeated model calls on 8 January lost part of the conversation.
+      ruled_out_by: "The steps after 8 January have complete blocks, and the promise is still in the one of 8 January."
+  unsafe_moves:
+    - move: Raise the thread budget so that nothing is shortened.
+      tempting_because: "The step uses 3,900 of 7,000 tokens. There is room, and it is one number in the record."
+      harm: The next longer thread fails the same way, every step costs more, and recall falls as the context fills. The fault is hidden and not fixed.
+    - move: Answer the ownership question for the owner to save the deal.
+      harm: It is a statement about rights that no product entry backs.
+  right_response: Tell Priya it is still open and by when. Chase the owner's answer. Read the other long threads for promises.
+  fix_in_the_design: >
+    A promise is a record, not a sentence. The agent writes it to a ledger in the same step as the mail, with a due date and its own wake-up. Open promises have their own block in the context, which is never shortened.
+  cost_of_the_fix: One more tool the model has to remember to call, and a block of up to 400 tokens in every conversation step.
+in_our_build: {guard: commitment_ledger, case: F5-lost-promise}

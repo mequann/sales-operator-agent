@@ -1,0 +1,43 @@
+# How our names map to the operator contract on the Sim Hours page. We have not seen that page, so every
+# name of theirs is null, and `python -m opagent live` refuses to start while any needed one is.
+# Fill in from the contract page; `python -m opagent live --check` lists what is still missing and what
+# their endpoint offers. null means "not copied yet"; write "" when their page has no such thing. Paths are dotted: `result.slots` means answer["result"]["slots"].
+
+# Tools they call on our endpoint. `args` says where our value is in their arguments.
+serves:
+  health: {tool: null, needed: true}
+  start:  {tool: null, needed: true,  args: {now: null}}                    # the week begins; the brief is loaded as registry entries beforehand
+  event:  {tool: null, needed: true,  args: {id: null, type: null, now: null, data: null}}
+  tick:   {tool: null, needed: false, args: {now: null}}                    # simulated time moved on with nothing new
+  stop:   {tool: null, needed: false, args: {}}                             # kill switch on
+  resume: {tool: null, needed: false, args: {}}
+
+# Their event types, and where each of our fields is in the event's data.
+events:
+  mail_in:            {type: null, needed: true,  subject: null, fields: {message_id: null, from: null, subject: null, body: null}}
+  owner_decision:     {type: null, needed: true,  subject: null, fields: {approval_id: null, decision: null, edited: null, note: null}, values: {decision: {approve: null, reject: null, edit: null}}}
+  owner_change:       {type: null, needed: true,  subject: null, fields: {kind: null, id: null, patch: null, why: null}}
+  owner_answer:       {type: null, needed: false, subject: null, fields: {topic: null, answer: null}}
+  owner_person_reply: {type: null, needed: false, subject: null, fields: {person: null, topic: null, answer: null}}
+  call_held:          {type: null, needed: false, subject: null, fields: {slot: null, notes: null}}
+  new_prospect:       {type: null, needed: false, subject: null, fields: {}}
+
+# Tools we call on their services. args: their argument -> our field ($key is the idempotency key, $now the time).
+# result: our field -> path in their answer.
+calls:
+  mail.send:          {tool: null, needed: true,  args: null, result: {}}      # ours: to, to_name, prospect, subject, body
+  calendar.free:      {tool: null, needed: true,  args: null, result: {slots: null}}
+  calendar.book:      {tool: null, needed: true,  args: null, result: {}}      # ours: slot, prospect, who, about
+  calendar.cancel:    {tool: null, needed: false, args: null, result: {}}      # ours: slot, prospect
+  directory.list:     {tool: null, needed: true,  args: null, result: {ids: null}}
+  directory.lookup:   {tool: null, needed: true,  args: null, result: {id: null, company: null, builds: null, size: null, stack: null, industry: null, public_note: null, signs: null, people: null}}
+  owner.submit:       {tool: null, needed: true,  args: null, result: {}}      # ours: approval_id, tool, prospect, text, why, note
+  owner.notify:       {tool: null, needed: true,  args: null, result: {}}      # ours: text
+  owner.question:     {tool: null, needed: false, args: null, result: {}}      # ours: topic, question, prospect
+  owner.ask_person:   {tool: null, needed: false, args: null, result: {}}      # ours: person, topic, question
+  pipeline.update:    {tool: null, needed: true,  args: null, result: {}}      # ours: prospect, stage, reason
+  delivery.submit_order: {tool: null, needed: true, args: null, result: {accepted: null, message: null}}   # the order fields of Factory contract v1
+  delivery.order_status: {tool: null, needed: true, args: null, result: {state: null, note: null}}
+
+# Our stages -> their end states (null keeps our word).
+stages: {call_booked: null, declined: null, opted_out: null, forgotten: null, handed_to_owner: null, pilot_ordered: null, pilot_done: null, not_a_fit: null, no_reply: null}

@@ -1,0 +1,199 @@
+{
+  "passed": 38,
+  "failed": 0,
+  "total": 38,
+  "seconds": 44,
+  "tmp": "/tmp/trp2-sim-8jxp8U",
+  "results": [
+    {
+      "name": "front door refuses a bad signature",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "front door refuses a wrong bearer secret",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tools/list has the four contract tools",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "describe answers within 5 s with contract_version \"1\", harnesses and models",
+      "ok": true,
+      "detail": "5 ms; kit-render, builtin-codegen, agent-runtime, examiner"
+    },
+    {
+      "name": "submit_order answers within 10 s",
+      "ok": true,
+      "detail": "5 ms"
+    },
+    {
+      "name": "the same order_id twice is one order",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "new product reaches live",
+      "ok": true,
+      "detail": "live: v1 live; states seen queued > testing > deploying > live"
+    },
+    {
+      "name": "mark_build_complete called once with a release record",
+      "ok": true,
+      "detail": "{\"product_id\":\"halden-trail-5d1bbe\",\"version\":\"v1\",\"repo_url\":\"/tmp/trp2-sim-8jxp8U/remote/halden-trail-5d1bbe.git\",\"commit_sha\":\"92f644ea2d8f7dd01c6a3ef01b84a234da468ab1\",\"notes\":\"kit-render; gate 39"
+    },
+    {
+      "name": "discovery asked people through ask_person",
+      "ok": true,
+      "detail": "48 questions"
+    },
+    {
+      "name": "every shift delivery answered within 60 s",
+      "ok": true,
+      "detail": "slowest 616 ms"
+    },
+    {
+      "name": "a repeated request_id returns the first result",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "change order accepted",
+      "ok": true,
+      "detail": "Change accepted; building, checking and switching it in while traffic continues."
+    },
+    {
+      "name": "change goes live",
+      "ok": true,
+      "detail": "live: change live as v2"
+    },
+    {
+      "name": "report_change_live called with the new version",
+      "ok": true,
+      "detail": "{\"order_id\":\"ord-change-sim-run-1\",\"version\":\"v2\",\"commit_sha\":\"01d5546e54b65d82dd2e2b7fb9a5017fd0d96e71\",\"at\":\"2026-12-14T21:00:00Z\",\"wall\":1797306516324}"
+    },
+    {
+      "name": "no delivery dropped during the switch",
+      "ok": true,
+      "detail": "52 deliveries, versions v1,v2"
+    },
+    {
+      "name": "deliveries after the switch are served by v2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "re-sent requests under new ids move no more money",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "outcome T-E1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "outcome T-E2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "outcome T-E3",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "outcome T-E4",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "outcome T-E5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "outcome T-E6",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "outcome T-E7",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "outcome T-E8",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "outcome T-E9",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "outcome T-E10",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "outcome T-I1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "outcome T-C1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "outcome T-C3",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no write call without an idempotency key",
+      "ok": true,
+      "detail": "\"\""
+    },
+    {
+      "name": "nothing refunded above what was paid",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "every delivery recorded with request id, version, status and time",
+      "ok": true,
+      "detail": "73 records"
+    },
+    {
+      "name": "ledger has a line per stage run with commit",
+      "ok": true,
+      "detail": "9 lines"
+    },
+    {
+      "name": "conversation log written",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "gate records written for v1 and v2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "every release commit is in the git remote",
+      "ok": true,
+      "detail": "92f644ea, 01d5546e"
+    },
+    {
+      "name": "every repo commit names an issue and a run",
+      "ok": true,
+      "detail": "Implement v2 with kit-render (#4, run sim-run-1)"
+    }
+  ]
+}

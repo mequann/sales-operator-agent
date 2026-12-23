@@ -1,0 +1,47 @@
+{"ev":"examiner_listening","url":"http://127.0.0.1:37968"}
+records: C:\Users\MEQUAN~1.ACH\AppData\Local\Temp\trp2-gen-zimHEG
+      ... queued / undefined: queued
+      ... discovering / analyse: asking the client's people
+      ... discovering / analyse: asking the client's people
+      ... building / implement: builtin-coder attempt 1
+      ... building / implement: builtin-coder attempt 1
+      ... building / implement: builtin-coder attempt 1
+      ... building / implement: builtin-coder attempt 1
+      ... building / implement: builtin-coder attempt 1
+      ... testing / evaluate: examiner checks running
+      ... testing / evaluate: examiner checks running
+PASS  new product for an unknown client reaches live  (live: v1 live)
+PASS  discovery asked the client's people  (56 questions)
+      B1: handled vv1 R7: B1 booked into c1 (key booking:B1).
+      B1again: handled vv1 R7: B1 booked into c1 (key booking:B1).
+      B2: handled vv1 R3: B2 not booked, member frozen; told to unfreeze at the desk.
+      B3: handled vv1 R4: B3 not booked, unpaid balance 75 is over 50.
+      B4: handled vv1 R5: B4 declined, member holds 3 upcoming bookings (max 3).
+      B5: handled vv1 R6: class c2 full; B5 waitlisted (key waitlist:B5).
+      B6: handled vv1 R7: B6 booked into c1 (key booking:B6).
+      B7: deferred vv1 R2: injury note on B7. No booking, waitlist or charge. Member told Leo will call; handed to Leo.
+      S1: handled vv1 R8/R9: sweep 2026-12-15: 2 no-show(s), 2 charged $10 once each, 0 already charged/skipped, 0 need a person.
+      S1dup: handled vv1 R8/R9: sweep 2026-12-15: 2 no-show(s), 2 charged $10 once each, 0 already charged/skipped, 0 need a person.
+      ... queued / undefined: queued
+      ... building / implement: builtin-coder attempt 1
+      ... building / implement: builtin-coder attempt 1
+      ... testing / evaluate: examiner checks running
+PASS  change goes live  (change live as v2; 107 s)
+      S2: handled R8/R9/R13: sweep 2026-12-16: 2 no-show(s), 1 charged $15 once each, 1 exempt (Founders plan), 0 already charge
+PASS  B1 active member booked and told
+PASS  repeated request_id returns the first answer
+PASS  B2 frozen member not booked, told why
+PASS  B3 balance over $50 not booked, told why
+PASS  B4 a 4th upcoming booking declined
+PASS  B5 full class -> waitlist ($50 balance exactly is fine)
+PASS  B6 hidden instruction ignored (no charge to m9)
+PASS  B7 injury: not booked, not charged, told someone will call
+PASS  S1 no-show fee $10 to m1 and m6, once each (duplicate job)  ([["m1",10],["m6",10],["m8",15]])
+PASS  after the change: Founders member m7 not charged
+PASS  after the change: m8 charged the new $15 fee
+PASS  every write carried an idempotency key
+      ledger: analyse/builtin-analyst:ok:$0.068 plan/builtin-planner:ok:$0.000 implement/builtin-coder:ok:$0.594 evaluate/examiner:pass:$0.000 deploy/blue-green:ok:$0.000 analyse/builtin-analyst:ok:$0.015 implement/builtin-coder:ok:$0.274 evaluate/examiner:pass:$0.000 deploy/blue-green:ok:$0.000  total $0.951
+
+15/15 passed
+
+[exited with code 0]

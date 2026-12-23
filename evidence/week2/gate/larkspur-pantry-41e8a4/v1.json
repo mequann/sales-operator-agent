@@ -1,0 +1,38 @@
+{
+  "product_id": "larkspur-pantry-41e8a4",
+  "version": "v1",
+  "kind": "custom",
+  "pass": true,
+  "total": 8,
+  "failed": 0,
+  "rules": {
+    "covered": [
+      "ops",
+      "availability",
+      "guiderail"
+    ],
+    "uncovered": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "R7",
+      "R8",
+      "R9",
+      "R10"
+    ]
+  },
+  "suite": {
+    "name": "generic",
+    "scenarios_file": "C:\\Users\\mequanint.acham\\Desktop\\10\\weeks\\week2\\harness\\checks\\records\\larkspur-pantry-41e8a4\\scenarios-mold-v1.json",
+    "author_model": "claude-haiku-5-5",
+    "checks": 8
+  },
+  "failures": [],
+  "not_applicable": [],
+  "ms": 186372,
+  "at": "2026-12-19T17:23:47.776Z",
+  "released": true
+}

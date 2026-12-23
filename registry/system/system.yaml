@@ -1,0 +1,15 @@
+id: system
+version_name: v3
+heartbeat_hour: 12
+# Each guard is the fix for one failure in FAILURES.md. They are switched off only by eval overlays,
+# to measure what happens without them. Nothing else may turn one off.
+guards:
+  approval_rebind: true      # F1: an approved message is rendered again and voided if its facts changed
+  intent_first: true         # F2: the outbox records a send before making it
+  business_memory: true      # F3: text a prospect wrote can never enter business memory
+  crossing: true             # F4: a follow-up is dropped once the person has written back
+  commitment_ledger: true    # F5: promises live in a ledger, not in the thread summary
+  order_key: true            # F6: one order id per customer and product
+  offer_ahead: true          # F7: call times are offered days ahead and to one company at a time
+  template_once: true        # F8: nobody gets the same text twice
+  auto_replies: true         # F9: an out-of-office mail is not an answer

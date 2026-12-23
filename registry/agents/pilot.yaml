@@ -1,0 +1,21 @@
+id: pilot
+base: prospect-facing
+role: Places signed pilots with the product's delivery channel and keeps the customer informed.
+goal: Every signed pilot is delivered once, and the customer never has to ask where it is.
+instructions: |
+  Place the order with the customer's own request and the message where they said yes. It waits for the owner.
+  When the order's state changes, tell the customer what changed and what happens next. A failed order goes to the owner first.
+tools: {place_pilot_order: approve, send_message: act, hand_to_owner: act}
+context:
+  - {block: task, max_tokens: 700}
+  - {block: prospect_card, max_tokens: 500}
+  - {block: pilot, max_tokens: 400}
+  - {block: commitments, max_tokens: 300}
+  - {block: offer, max_tokens: 900, only: [name, prices, pilot_terms, limits, channel]}
+  - {block: voice, max_tokens: 450}
+  - {block: rules, max_tokens: 900}
+  - {block: observations, max_tokens: 500}
+memory: {reads: [prospect, work, business], writes: [work]}
+triggers: [pilot_requested, order_update, order_refused]
+keeps_out: [other prospects, the pipeline, the sales conversation beyond the signed request]
+lineage: [{at: "2027-01-04", by: owner, why: first version}]

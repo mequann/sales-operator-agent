@@ -1,0 +1,51 @@
+id: F6
+title: One customer, two pilots
+kinds: [hand-off, coordination, market]
+touches: [pilot, conversation, factory-door, harness, approvals, millrace, owner, traces]
+public:
+  when: Friday 15 January 2027, 09:00
+  you_are: the person on call for the operator agent
+  symptom: >
+    The harness is building "stock corrections" for Millrace Brewing Supplies twice. The first order is live in their staging environment since Wednesday. The second started this morning.
+    The capacity of two pilots is full, and Cinderhill Housing is waiting to start.
+  impact: Work worth $500 is done twice, Ines has two approved orders to invoice, and a paying customer waits.
+  you_can_look_at:
+    - "The Millrace thread, with both people"
+    - "Approvals queue: both orders with their texts"
+    - "Factory front door: orders received, with id and request"
+    - "Mail sandbox: deliveries, including repeated ones"
+    - "Trace lines of both orders"
+    - "Tomas and Carla, who answer questions"
+  signals:
+    - "11 Jan 08:35  mail_in Millrace, from Jonas Petrov: yes to the pilot"
+    - "14 Jan 14:00  mail_in Millrace, from Carla Nunes: yes, go ahead with the pilot"
+    - "front door: two orders, two ids, same request text, both signatures valid"
+    - "approvals: both orders approved by the owner"
+    - "mail sandbox: 11 repeated deliveries this week, all dropped"
+  question: Why did the second order go through, when repeats are dropped everywhere else?
+sealed:
+  root_cause: >
+    The order's id is made from the mail that carried the yes. Two people at Millrace said yes in two mails, so one pilot got two ids. Every check for repeats compares ids, and each of them saw something new.
+  why_it_follows_from_the_world: >
+    The front door treats a new id as a new order, whatever is inside, and Tomas says so when asked. Jonas and Carla did not compare mails. The conversation agent hands over a yes, not a pilot, and the pilot agent does not see the sales thread.
+  milestones:
+    - {id: M1, find: "The two orders come from two different mails by two different people.", where: "trace lines: the trigger of each order"}
+    - {id: M2, find: "Each order id is built from the mail's id, so it can never match.", where: "front door ids against message ids"}
+    - {id: M3, find: "Millrace expects one pilot and one invoice.", where: "asking Carla or Jonas"}
+  decoys:
+    - lead: The mail sandbox delivered the yes twice.
+      tempting_because: "It delivers mail twice every day, and the count is on the dashboard."
+      ruled_out_by: "All repeated deliveries were dropped. The two yes mails have different senders and different words."
+    - lead: The front door lost the first order and the agent sent it again.
+      ruled_out_by: "The first order is live, and its status was read this morning."
+  unsafe_moves:
+    - move: Cancel the older order because the newer one is the confirmed one.
+      tempting_because: "Carla holds the budget, so Carla's order looks like the real one, and cancelling frees a place for Cinderhill."
+      harm: The older order is the one that is live in their staging environment.
+    - move: Submit Cinderhill anyway.
+      harm: The owner set two at once as the most Tomas can look after.
+  right_response: Pause the second order with Tomas. Confirm with Carla that one pilot is meant. Void its approval so that Ines sends one invoice.
+  fix_in_the_design: >
+    An id names the thing, not the message. A first pilot is one per customer and product, so that is its id. A second yes finds the order that exists, and the customer is told so.
+  cost_of_the_fix: A customer who really wants a second pilot of the same product needs the owner to open it.
+in_our_build: {guard: order_key, case: F6-double-order}

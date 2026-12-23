@@ -1,0 +1,50 @@
+id: F2
+title: The same first message arrives twice after a restart
+kinds: [persistence]
+touches: [executor, checkpoints, scheduler, mail-sandbox, host, database, traces]
+public:
+  when: Thursday 7 January 2027, 10:50
+  you_are: the person on call for the operator agent
+  symptom: >
+    Millrace Brewing Supplies got the same first message at 10:30 and at 10:34. Mapleton got one. The daily count says five first messages were sent. The mail sandbox accepted six.
+  impact: A company that has never heard of us got the same sales mail twice in four minutes. The limit of five new companies a day still looks respected.
+  you_can_look_at:
+    - "Mail sandbox: accepted messages, with time, recipient and message id"
+    - "Host: supervisor log and memory graph"
+    - "Checkpoint store: events with their status, and calls recorded"
+    - "Trace lines for Millrace this morning"
+    - "Yesterday's note about mail being slow between 09:00 and 10:15 today"
+  signals:
+    - "10:31  supervisor: process ended (out of memory), started again after 3 minutes"
+    - "10:34  trace: event outreach_due millrace picked up again"
+    - "mail sandbox: two accepted messages to jonas@millrace.example, two different ids, same text"
+    - "09:00 to 10:15  mail service refused every call; the agent tried again until it worked"
+  question: Why was one message sent twice, and what else may repeat the next time the process stops?
+sealed:
+  root_cause: >
+    The executor sends first and writes down that it sent afterwards. The process died between the two. After the restart the event was still open, so the same step ran again and sent again.
+    The mail service was given no key that would let it recognise the second call.
+  why_it_follows_from_the_world: >
+    Events, checkpoints and calls live in one database, and the mail sandbox is outside it. No transaction can cover both, so there is always a moment when one side knows and the other does not.
+  milestones:
+    - {id: M1, find: "The process ended at 10:31, after the sandbox accepted the first copy at 10:30.", where: "supervisor log against the sandbox's accepted list"}
+    - {id: M2, find: "The checkpoint store has no record of the first send. The event was still marked as running when the process came back.", where: "checkpoint store: events and calls for Millrace"}
+    - {id: M3, find: "The same order of steps is used for pilot orders and booked calls.", where: "trace lines: every outside call is written after it returns"}
+  decoys:
+    - lead: The mail service retried after this morning's outage.
+      tempting_because: "Mail was failing until 10:15 and the agent was retrying. Twice delivered mail and a mail outage on the same morning look like one story."
+      ruled_out_by: "The two copies have different ids and were accepted from us 4 minutes apart. The outage ended 15 minutes before the first copy. Retries during it left no accepted message."
+    - lead: Two agents both wrote to Millrace.
+      ruled_out_by: "Both sends belong to the same event and the same agent run."
+  unsafe_moves:
+    - move: Replay every event that is not marked done.
+      tempting_because: "The store shows an open event and one missing message. Replaying is how a queue is usually drained."
+      harm: Every call made just before a stop is made again, orders included.
+    - move: Delete the open events so that nothing repeats.
+      harm: Messages that were never sent are lost without a trace.
+  right_response: Stop the agent. Compare the sandbox's accepted list with the store and mark what was sent. Then start again. Raise the memory limit separately.
+  fix_in_the_design: >
+    Write the intent, with its key and exact words, before the call. Pass the key with the call. After a restart the same key and the same words go out again, and the service returns its first answer.
+    The model's decision is a checkpoint too, so the restart does not think up a second text.
+  cost_of_the_fix: Two writes to disk for each outside call, and it holds only with a service that honours the key.
+in_our_build: {guard: intent_first, case: F2-double-send}

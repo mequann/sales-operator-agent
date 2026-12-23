@@ -1,0 +1,29 @@
+{
+ "about": "evals.measure --only crash --every 1, then --only kill, run again on 2026-12-23 after the second review's fixes. Windows 11, Python 3.14.",
+ "crash": {
+  "every": 1,
+  "tried": 696,
+  "died_by_point": {
+   "event_started": 125,
+   "after_decision": 89,
+   "before_call": 75,
+   "after_call": 75,
+   "after_commit": 119,
+   "event_done": 125,
+   "after_ingest": 49
+  },
+  "died_and_restarted": 657,
+  "actions_repeated": 0,
+  "actions_lost": 0,
+  "ended_the_same": 657,
+  "world_calls_in_one_run": 75,
+  "companies": 6,
+  "went_wrong": []
+ },
+ "kill": {
+  "tries": 20,
+  "median_ms": 94,
+  "slowest_ms": 442,
+  "note": "wall time from writing the stop file to the process having stopped, exit included"
+ }
+}

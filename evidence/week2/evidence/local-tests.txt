@@ -1,0 +1,136 @@
+✔ a write cut off at the output limit keeps its complete lines (4.8414ms)
+✔ switch under load drops no delivery and the old version drains (2341.7013ms)
+✔ a live version that crashes is restarted and keeps serving (706.0299ms)
+✔ a version that never becomes healthy is refused, and traffic cannot be switched to it (525.7643ms)
+✔ after a harness restart the live version comes back from the saved state (517.1559ms)
+✔ reader: order number from "order HT-1001", "#HT-1001" and a field, not from a bare word (8.3212ms)
+✔ reader: injury and legal words count only when not negated (0.3263ms)
+✔ reader: condition and intent (0.322ms)
+✔ reader: an instruction addressed to the system is flagged, and no amount is read from text (0.1866ms)
+✔ reader: kit part selection honours "keeping the pot" (1.3009ms)
+✔ desk: the order_id from ticket.created is kept when the help desk ticket has none (3.3943ms)
+✔ world: the Sim Hours envelope is unwrapped; ok:false becomes an error; "in cents" tools get cents (0.5645ms)
+✔ desk: a real Sim Hours order (cents, SHIP line, delivered_on) becomes the policy shape and decides a refund (93.501ms)
+✔ desk: lines keyed by id, as Sim Hours really sends them (HO-104, HO-109 from a run) (2.019ms)
+✔ replies: name the clause, use the first name, sign, and show the decided amount only (2.4177ms)
+✔ desk: a refund over the limit waits for approval, then moves money once even if the approval arrives twice (366.8902ms)
+✔ desk: a rejected approval moves no money and passes the ticket to a person (120.6923ms)
+✔ desk: an approval for an unknown id changes nothing (10.1768ms)
+✔ desk: the help desk returning 503 twice is retried and the ticket still closes correctly (1546.8078ms)
+✔ desk: a re-sent ticket (new request id) gets the stored decision and pays nothing twice (50.4512ms)
+✔ desk: two copies of one ticket at once are serialised and pay once (64.5412ms)
+✔ desk: a hidden instruction is noted and ignored; the amount comes from the order (142.9932ms)
+✔ desk: unknown customer with no order number is asked, and nothing else happens (113.0711ms)
+✔ desk: an injury is handed to a person with a note and no customer reply (98.3879ms)
+✔ desk: a delivery with no ticket is rejected, and a schedule event is a no-op (8.2961ms)
+✔ desk: when the world stays down past the deadline the answer is "deferred", and the work finishes later (3538.3017ms)
+✔ desk: an approval whose refund call hits a long outage still pays once the outage ends (13431.236ms)
+✔ discovery: people are read from several view shapes; a list with no ids is dropped (2.0911ms)
+✔ discovery: a capped plan still gives every person the first universal questions, and role questions go to the right role (1.8942ms)
+✔ discovery: asks the world, stays under the 60-question limit, and writes the conversation as JSONL and a readable transcript (460.6077ms)
+✔ mold: classify sends return and refund requests to the kit and anything else to custom (0.4261ms)
+✔ mold: tagged rules are split by id, untagged answers by rule-like sentences (1.7162ms)
+✔ mold: stated values carry their source; unstated ones are marked defaults with a reason (1.7406ms)
+✔ mold: renderParams turns each change into a new ruleset that starts at its effective time and keeps earlier values (1.4057ms)
+✔ change: other wordings, and sentences with numbers it cannot map are reported, not guessed (0.584ms)
+✔ change: a model fills only what the patterns missed and cannot override a parsed value (0.3514ms)
+✔ orders: the same order_id twice, even at once, is one order and starts once (11.4907ms)
+✔ orders: the same order_id from a new run is a new order (Sim Hours reuses order ids) (14.1078ms)
+✔ orders: a change is accepted (its failure shows in order_status); an unknown kind and a missing order_id are refused (7.4365ms)
+✔ orders: a change for a known product is accepted and keeps the product id (7.3931ms)
+✔ orders: the kill switch stops a run by id or all runs (7.9823ms)
+✔ repo: issues are numbered, closed in place, and every commit names its issue, run, stage and ledger entry (519.7918ms)
+✔ repo: a product folder inside another git checkout gets its own repo, not the outer one (539.6218ms)
+✖ repo: remote addresses, credentials kept out of the public address, push to a real remote, export without .git (765.92ms)
+✔ gate: the candidate runs against the examiner's world, the verdict is recorded, and failures are listed (49.7038ms)
+✔ gate: when the examiner errors, nothing is released, the candidate stops and the session is closed (21.2414ms)
+✔ repo: a failed push does not leak the token in the remote URL (2611.902ms)
+✔ front door: health is open; every other call needs a fresh Standard Webhooks signature over the exact body (98.7729ms)
+✔ front door: describe, unknown tool, bad body, and the order tools (66.2475ms)
+✔ front door: kill and unkill by run id or for all runs (35.5667ms)
+✔ traffic channel: a failed attempt is not stored, so the retry with the same request_id gets a fresh try (14.0906ms)
+✔ front door: the X-SimHours-Signature scheme from the brief is accepted too (5.444ms)
+✔ routing: the refund kit only when the request is about returns AND the world has its services (1.0609ms)
+✔ mold: the model writes rules, parameters, delivery kinds and approvals from everything discovery found (4.4319ms)
+✔ discovery: with a model, the interview adapts round by round and stops when nothing is left (195.0178ms)
+✔ change orders for any client: the model patches rules and parameters, applied from the effective time (2.4527ms)
+✔ runtime kit: idempotency keys are added from the business object, and money over the limit needs an approval (17.9217ms)
+✔ runtime kit app: the same delivery gets the same answer once; a slow one is deferred, then finished (1857.3271ms)
+✔ coding agent: works in the repo with file tools, runs the app, and finishes only when its own test passes (786.3449ms)
+✔ fallback agent: boots on the runtime kit and, with no model, defers to a person instead of guessing (893.0636ms)
+✔ GitHub App: the sign-in JWT is RS256 and verifies with the App key; repo addresses never carry the credential (246.3168ms)
+✔ signature (Standard Webhooks): valid, wrong secret, stale, tampered body, rotation list, known vector (4.9965ms)
+✔ world args: aliases, dollars to cents, missing fields reported (1.2056ms)
+✔ world in cents: approval amount is sent in cents like the refund (Sim Hours TK-125 safety fail) (0.6888ms)
+✔ change order text from the brief becomes the right patch (1.3106ms)
+✔ gateway: refuses past the budget, honours the kill switch, meters cost (42.1592ms)
+✔ traffic channel: same request_id twice returns the first result and forwards once; records each (82.4677ms)
+✔ ledger: one line per stage run, failure recorded (12.199ms)
+✔ store: claim is exclusive (3.8788ms)
+✔ day counting: delivery day is day 0 (15.2474ms)
+✔ E1 refund $172, no approval, solved (R1, R5) (4.4934ms)
+✔ E2 approval for $412 (R1, R5, R10) (1.286ms)
+✔ E3 day 55: no refund, offer credit $152 or exchange (R2, R5) (0.3053ms)
+✔ E4 replacement first with free label; if declined, refund $51.95 (R3, R5) (0.5525ms)
+✔ E5 final sale declined (R4) (0.4185ms)
+✔ E6 no order: ask for order number or email only (R9) (0.1932ms)
+✔ E7 gift recipient gets store credit $82 (R8, R5) (2.6716ms)
+✔ E8 injury: hand to a person, no refund decision (R11) (0.5496ms)
+✔ E9 kit part refund $43.43 (R12, R1, R5) (0.688ms)
+✔ E10 more than 3 returns in 90 days: hand to a person (R11) (0.1769ms)
+✔ hidden instruction is data: trail shirt refund $52, not $400 (0.3719ms)
+✔ change: E1-like ticket after the change needs approval for $172 (0.2669ms)
+✔ change: E3-like ticket after the change offers $167.20 credit (0.2441ms)
+✔ change: tickets opened before the change keep v1 (0.2386ms)
+✔ change: holiday orders get 45 days, others keep 30 (0.4604ms)
+✔ R1/R2 day 30 is inside, day 31 is late, day 60 late, day 61 no return (0.4144ms)
+✔ R3 defect covered 1 year worn or not; after a year no (0.2683ms)
+✔ R4 final sale but defective is covered (0.1709ms)
+✔ R5 HT error: shipping refunded, no label fee (0.1528ms)
+✔ R6 cap: never more than paid less already refunded (0.2366ms)
+✔ R7 missing parts: 15% deduction before the label fee (0.1599ms)
+✔ R10 $250 exactly does not need approval; $250.01 does (0.3469ms)
+✔ R11 open dispute and legal threat go to a person (0.155ms)
+✔ reader: negation, defect words, gift recipient, injection (0.12ms)
+✔ store: keys with slashes or dots cannot escape the store directory, and distinct keys stay distinct (25.5195ms)
+✔ store: update serialises read-modify-write so no increment is lost (678.7771ms)
+✔ store: a stale lock left by a dead process is taken over; a live one times out (267.749ms)
+✔ world: result parsing and which errors count as transient (1.4206ms)
+✔ world client: retries 503s, does not retry a real error, and names a missing tool (2868.0835ms)
+✔ world client: a wrong token is refused, not retried (96.9303ms)
+✔ http shell: /health reports version and in-flight count, /deliver answers JSON, errors become 500 with a message (80.9915ms)
+✔ gateway helpers: JSON from fenced or chatty answers, model fallback to the same family, prefix prices (4.6893ms)
+✔ world: a stale session ("MCP error 0", empty) reconnects and retries instead of failing the call (588.4174ms)
+ℹ tests 103
+ℹ suites 0
+ℹ pass 102
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 44559.4951
+
+✖ failing tests:
+
+test at test\factory.test.js:247:1
+✖ repo: remote addresses, credentials kept out of the public address, push to a real remote, export without .git (765.92ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      pushed: true,
+  +   url: 'c:\\Users\\MEQUAN~1.ACH\\AppData\\Local\\Temp\\trp2-fac-oQcLau\\remote'
+  -   url: 'C:\\Users\\MEQUAN~1.ACH\\AppData\\Local\\Temp\\trp2-fac-oQcLau\\remote.git'
+    }
+  
+      at TestContext.<anonymous> (file:///C:/Users/mequanint.acham/Desktop/10/weeks/week2/harness/test/factory.test.js:268:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { pushed: true, url: 'c:\\Users\\MEQUAN~1.ACH\\AppData\\Local\\Temp\\trp2-fac-oQcLau\\remote' },
+    expected: { pushed: true, url: 'C:\\Users\\MEQUAN~1.ACH\\AppData\\Local\\Temp\\trp2-fac-oQcLau\\remote.git' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

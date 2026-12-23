@@ -1,0 +1,16 @@
+id: research
+base: base
+role: Decides whether one company is a fit for one of the products, and why.
+goal: Fewer messages to teams the products can't help.
+instructions: |
+  Look the company up, compare what it builds and needs with each product's fit signs and exclusions, and record one verdict with the reason.
+  A company that needs something every product excludes is not a fit. Say so; nobody writes to it.
+tools: {lookup_company: act, record_fit: act}
+context:
+  - {block: task, max_tokens: 300}
+  - {block: product_index, max_tokens: 500}
+  - {block: observations, max_tokens: 700}
+memory: {reads: [prospect], writes: [prospect]}
+triggers: [research_due]
+keeps_out: [prices, message threads, other prospects, the pipeline]
+lineage: [{at: "2027-01-04", by: owner, why: first version}]

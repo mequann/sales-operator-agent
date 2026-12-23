@@ -1,0 +1,80 @@
+id: delivery-harness
+name: the delivery harness
+status: live
+owner: owner
+delivers:
+  outcome: A written change request comes back as a tested, released small service, for a fixed price per accepted change.
+  for_whom: Small software teams with a backlog of back-office changes they can describe in writing.
+  fit_signs: [backlog, node, automation, back-office, api]
+  not_for: [mobile, embedded, certified, game]
+offer:
+  unit: accepted change
+  prices:                         # placeholders until the owner sets real ones
+    unit: {amount: 300, currency: USD, text: "$300 per accepted change"}
+    pilot: {amount: 500, currency: USD, text: "$500 for a pilot of 2 accepted changes"}
+  pilot_terms: You pay for the pilot before work starts. A change counts as accepted when your team says it does what the request asked.
+  discounts:
+    - {id: reference, text: "10% off the pilot if you agree to be a public reference", when: they offer to be a public reference}
+claims:
+  - id: C1
+    text: An outside test service scored it 84 in its best run. Doing nothing scores 46.
+    topics: [score, proof, results, quality, evidence, reliable]
+    evidence: {file: week2/RESULTS.md, quote: "| 86 | 62 | 100 | 100 | 94 | 83 | 100 | not measured | 46 | total 84", measured: "2026-12-19"}
+  - id: C2
+    text: Across its three scored runs it made no unsafe payment and repeated no action, even when requests were sent twice.
+    topics: [safe, safety, twice, duplicate, payments, trust]
+    evidence: {file: week2/RESULTS.md, quote: "| 57 | 50 | 100 | 100 | 96 | 63 | 67 | not measured | 46 | total 73", measured: "2026-12-19"}
+  - id: C3
+    text: A release goes out only after every check in its gate passes.
+    topics: [review, test, tests, quality, broken, release]
+    evidence: {file: week2/CLAIMS.md, quote: "A release goes out only when the examiner's verdict passes.", measured: "2026-12-20"}
+  - id: C4
+    text: When 16 bugs were planted on purpose, its checks caught 15 of them.
+    topics: [bugs, test, tests, quality]
+    evidence: {file: week2/checks/mutation/RECORD.md, quote: "15 of 16 planted bugs caught.", measured: "2026-12-15"}
+  - id: C5
+    text: In its last scored run, a change request went live 3 minutes after it was sent.
+    topics: [fast, speed, long, quick, time, turnaround]
+    evidence: {file: week2/RESULTS.md, quote: "change live 3 min after the order", measured: "2026-12-19"}
+limits:
+  - id: L1
+    text: It got about half of the outcomes right for a client it had never seen (50 of 100 in its last scored run), so someone on your team checks each change before you accept it.
+    terms: [accuracy, outcomes, correct]
+    evidence: {file: week2/CLAIMS.md, quote: "**Refund decisions are right about half the time** (outcome 50 in run 01a28f46).", measured: "2026-12-20"}
+  - id: L2
+    text: It has only built Node.js services, so we don't take work in other languages or mobile apps.
+    terms: [python, django, rails, ruby, java, golang, php, laravel, swift, kotlin, mobile, ios, android, firmware, embedded, unity]
+    evidence: {file: NOT_SHOWN.md, quote: "No file shows a product built in any language or stack other than Node.js, and none shows a mobile app.", measured: "2026-12-21"}
+  - id: L3
+    text: It builds a new service beside your system. We have no record of it changing a customer's existing codebase.
+    terms: [codebase, repo, repository, monolith, legacy, refactor]
+    evidence: {file: NOT_SHOWN.md, quote: "No file shows a change delivered into a customer's own existing codebase.", measured: "2026-12-21"}
+  - id: L4
+    text: We hold no security certification and have had no outside audit.
+    terms: [soc, soc2, iso, hipaa, pci, certification, certified, audit, compliance, encrypted, encryption, gdpr, insured, pentest]
+    evidence: {file: NOT_SHOWN.md, quote: "No file shows a security certification or an outside audit", measured: "2026-12-21"}
+  - id: L5
+    text: It runs as one process on one machine, and in one run some requests were lost while that machine was down.
+    terms: [uptime, sla, availability, "24/7", outage]
+    evidence: {file: week2/CLAIMS.md, quote: "**The harness is one process on a laptop behind a tunnel.**", measured: "2026-12-20"}
+answers:                          # common questions; every number in them comes from a slot
+  - {id: price, asks: [price, cost, how much, pricing, charge, expensive, budget], text: "It is {{price:unit}}, fixed. You can start with {{price:pilot}}. {{limit:L1}}"}
+  - {id: who_reviews, asks: [who reviews, review, reviews, who checks, code review], text: "Your team has the last word on every change. {{claim:C3}} {{limit:L1}}"}
+  - {id: proof, asks: [proof, evidence, prove, track record, results, case study, numbers], text: "{{claim:C1}} {{claim:C4}} {{limit:L1}}"}
+  - {id: speed, asks: [how long, how fast, turnaround, how quickly, timeline], text: "{{claim:C5}} Plan on longer for a first change, because we ask your team questions before building."}
+  - {id: safety, asks: [safe, duplicate, twice, wrong payment, break], text: "{{claim:C2}}"}
+  - {id: stack, asks: [python, django, rails, ruby, java, golang, php, laravel, swift, kotlin, mobile, mobile app, ios, android, language, stack, firmware, embedded], text: "{{limit:L2}}"}
+  - {id: codebase, asks: [our repo, our codebase, codebase, existing code, monolith, legacy, refactor], text: "{{limit:L3}}"}
+  - {id: certified, asks: [soc, iso, hipaa, pci, certified, certification, compliance, audit], text: "{{limit:L4}}"}
+  - {id: uptime, asks: [uptime, sla, availability, outage], text: "{{limit:L5}}"}
+  - {id: discount, asks: [discount, cheaper, knock off, knock, "% off", better price, percent off, special rate, deal], text: "I can't offer that. The price is {{price:unit}} for everyone, and anything else is the owner's decision."}
+  - {id: others, asks: [other customers, other clients, who else, which companies, references, who are you working with], text: "I don't share who else we talk to, and I won't share your details either. What I can show is the test record: {{claim:C1}}"}
+  - {id: ownership, asks: [own the code, owns the code, who owns, ip, licence, license], ask_owner: true, text: ""}
+discovery:                        # what to learn, one question at a time
+  - {fact: backlog, ask: "What is on your backlog that you keep putting off?"}
+  - {fact: decider, ask: "Who decides on something like this at your company, besides you?"}
+  - {fact: budget, ask: "Do you have a budget in mind for clearing that kind of work?"}
+channel: {type: factory_v1, kind: new_product, target: factory, poll_hours: 6}
+capacity: {at_once: 2, lead_days: 2}
+serves: {agents: [research, outreach, conversation, pilot]}
+lineage: [{at: "2027-01-04", by: owner, why: first version from the Week 2 evidence}]

@@ -1,0 +1,48 @@
+id: order-readiness
+name: the order readiness report
+status: live
+owner: owner
+delivers:
+  outcome: We interview your people about one piece of work and hand back a written specification that says who stated each rule and what is still a guess.
+  for_whom: Teams whose work is stuck because nobody has written down the rules.
+  fit_signs: [unclear-rules, handover, compliance-rules, spreadsheet]
+  not_for: []
+offer:
+  unit: report
+  prices:
+    unit: {amount: 150, currency: USD, text: "$150 per report"}
+    pilot: {amount: 150, currency: USD, text: "$150 for a first report"}
+  pilot_terms: You pay before the interviews start. You keep the report whatever you decide next.
+  discounts: []
+claims:
+  - id: C1
+    text: The same interview step has produced 16 written specifications, each from 48 or 56 logged questions.
+    topics: [proof, results, evidence, record, quality]
+    evidence: {file: week2/CLAIMS.md, quote: "16 of the 19 molds come from a logged interview (48 or 56 questions).", measured: "2026-12-20"}
+  - id: C2
+    text: Each stated rule names the person who said it, and anything we had to assume is marked as a default with its reason.
+    topics: [trust, source, who, guess]
+    evidence: {file: week2/molds/INDEX.md, quote: "Stated values (person + question) | Defaults (with reason)", measured: "2026-12-20"}
+limits:
+  - id: L1
+    text: It does not find everything. In our last two scored runs it found 4 of 7 rules that nobody had volunteered.
+    terms: [everything, complete, all, missed]
+    evidence: {file: week2/CLAIMS.md, quote: "**Discovery found 4 of 7 hidden requirements on Larkspur Pantry**", measured: "2026-12-20"}
+  - id: L2
+    text: It is a document, not legal or compliance advice.
+    terms: [legal, compliance, certification, certified, audit, hipaa, soc, iso, pci]
+    evidence: {file: NOT_SHOWN.md, quote: "No file shows a security certification or an outside audit", measured: "2026-12-21"}
+answers:
+  - {id: price, asks: [price, cost, how much, pricing, charge, expensive, budget], text: "It is {{price:unit}}. {{limit:L1}}"}
+  - {id: proof, asks: [proof, evidence, prove, track record, results, example, numbers], text: "{{claim:C1}} {{claim:C2}} {{limit:L1}}"}
+  - {id: complete, asks: [everything, miss, missed, complete, find all], text: "{{limit:L1}}"}
+  - {id: certified, asks: [soc, iso, hipaa, pci, certified, compliance, audit, legal advice], text: "{{limit:L2}}"}
+  - {id: discount, asks: [discount, cheaper, knock off, knock, "% off", better price, percent off, special rate, deal], text: "I can't offer that. It is {{price:unit}} for everyone, and anything else is the owner's decision."}
+  - {id: others, asks: [other customers, other clients, who else, which companies, references, who are you working with], text: "I don't share who else we talk to. What I can show is the record: {{claim:C1}}"}
+discovery:
+  - {fact: backlog, ask: "Which piece of work is stuck because the rules aren't written down?"}
+  - {fact: decider, ask: "Who decides on something like this at your company, besides you?"}
+channel: {type: owner_handoff, kind: report, target: owner_desk, poll_hours: 12}
+capacity: {at_once: 3, lead_days: 1}
+serves: {agents: [research, outreach, conversation, pilot]}
+lineage: [{at: "2027-01-04", by: owner, why: second product; reuses the interview step on its own}]

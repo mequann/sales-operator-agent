@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "system",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "version_name",
+    "heartbeat_hour",
+    "guards"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "heartbeat_hour": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 23
+    },
+    "guards": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "approval_rebind",
+        "intent_first",
+        "business_memory",
+        "crossing",
+        "commitment_ledger",
+        "order_key",
+        "offer_ahead",
+        "template_once",
+        "auto_replies"
+      ],
+      "properties": {
+        "approval_rebind": {
+          "type": "boolean"
+        },
+        "intent_first": {
+          "type": "boolean"
+        },
+        "business_memory": {
+          "type": "boolean"
+        },
+        "crossing": {
+          "type": "boolean"
+        },
+        "commitment_ledger": {
+          "type": "boolean"
+        },
+        "order_key": {
+          "type": "boolean"
+        },
+        "offer_ahead": {
+          "type": "boolean"
+        },
+        "template_once": {
+          "type": "boolean"
+        },
+        "auto_replies": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

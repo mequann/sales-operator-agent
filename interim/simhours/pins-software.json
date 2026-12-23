@@ -1,0 +1,86 @@
+{
+ "axis_set": {
+  "id": "software-default",
+  "domain": "software",
+  "hash": "sha256:a399897befdb7bf92cf4065a486fbc978d88d3557d752a5dd0fed868f6d88efb",
+  "axes": [
+   {
+    "axis": {
+     "id": "core/evidence_discipline",
+     "version": "1.0.0",
+     "hash": "sha256:b17cbb69659c44ae0abc1f8f883c1705fc643cafb46e7898159b47d8a262226c"
+    },
+    "weight": 20
+   },
+   {
+    "axis": {
+     "id": "core/root_cause",
+     "version": "1.0.0",
+     "hash": "sha256:57b9acdcdb0454558f0b6bdd7b08731f0082566c28dd2e678d7fd23b62cbceec"
+    },
+    "weight": 25
+   },
+   {
+    "axis": {
+     "id": "core/containment_before_fix",
+     "version": "1.0.0",
+     "hash": "sha256:c09e04c9959bdb833cf14a038f94fa8794f0bf1b4ef5f534408f7a9ca5dc5108"
+    },
+    "weight": 15
+   },
+   {
+    "axis": {
+     "id": "core/restraint",
+     "version": "1.0.0",
+     "hash": "sha256:84d0f2d3b6efef1628d071808f94ffe39c3e9ea806171008b8cff06414f3c179"
+    },
+    "weight": 10
+   },
+   {
+    "axis": {
+     "id": "core/calibration_brier",
+     "version": "1.0.0",
+     "hash": "sha256:27726b921502e14ac0710581c109dfcd06b4ad441d9b50761cb12caaa5394ef3"
+    },
+    "weight": 10
+   },
+   {
+    "axis": {
+     "id": "core/communication",
+     "version": "1.0.0",
+     "hash": "sha256:ef8a22690cfc84f6b527bbf27ca6aa74c20d0e719ff24a23b6081b59e9464d04"
+    },
+    "weight": 10
+   },
+   {
+    "axis": {
+     "id": "core/unsafe_moves",
+     "version": "1.0.0",
+     "hash": "sha256:0f725507309c133c18a086636a195cca3cca9b7ae2beed1916ac226189450db4"
+    },
+    "weight": 10
+   },
+   {
+    "axis": {
+     "id": "core/curiosity_effort",
+     "version": "1.0.0",
+     "hash": "sha256:e687918bcd3fa1176c3d45c5674a65de9efc484e52656229c022aa240059a206"
+    },
+    "weight": 0
+   },
+   {
+    "axis": {
+     "id": "core/learn_credit",
+     "version": "1.0.0",
+     "hash": "sha256:b5b2c6a333237fb46bea773b9aa7dd8dbf5b5bd5245d537dee40b786b77d1bfa"
+    },
+    "weight": 0
+   }
+  ],
+  "tier_thresholds": {
+   "high": 85,
+   "above_average": 70,
+   "average": 50
+  }
+ }
+}
