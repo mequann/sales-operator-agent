@@ -104,7 +104,7 @@ def main():
     cmd(check, ("--folder", {"default": str(reg.ROOT / "registry")}), dir=False)
     cmd(change, ("kind", {}), ("id", {}), ("patch", {"help": "JSON to merge into the entry"}), ("why", {}))
     cmd(export, ("--to", {"default": "."}))
-    cmd(live, ("--provider", {"default": "standin"}), ("--port", {"type": int, "default": 8080}), ("--registry", {"help": "a folder of owner and product entries written from the market's brief"}), ("--check", {"action": "store_true", "help": "only check the contract file and list the endpoint's tools"}))
+    cmd(live, ("--provider", {"default": "standin"}), ("--port", {"type": int, "default": 8080}), ("--registry", {"help": "a folder of owner and product entries written from the market's brief"}), ("--check", {"action": "store_true", "help": "only list what the contract file still misses"}), ("--learn", {"action": "store_true", "help": "record what Sim Hours sends, without running an agent"}))
     a = p.parse_args()
     try:
         a.fn(a)

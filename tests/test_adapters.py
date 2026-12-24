@@ -1,5 +1,5 @@
-"""The two network adapters against servers written here. The tool names below are made up for the test:
-the real ones are on the Sim Hours contract page, which we have not seen."""
+"""The two network adapters against servers written here. The names that start with test_ are made up:
+the guide gives the five tools we serve, but not the events' payloads or the world's tools."""
 import copy
 import json
 import threading
@@ -33,7 +33,7 @@ class Stub:
     """An MCP server that offers functions as tools, on a free port."""
 
     def __init__(self, tools):
-        front = type("F", (), {"names": {n: n for n in tools}, "call": lambda self, n, a: tools[n](a)})()
+        front = type("F", (), {"names": {n: n for n in tools}, "call": lambda self, n, a, id="": tools[n](a)})()
         self.http = simhours.server(front, SECRET, 0, "127.0.0.1")
         self.url = f"http://127.0.0.1:{self.http.server_port}/mcp"
         threading.Thread(target=self.http.serve_forever, daemon=True).start()
@@ -62,6 +62,7 @@ def filled() -> dict:
     for k, v in c["serves"].items():
         v["tool"] = f"test_{k}"
         v["args"] = {a: a for a in v.get("args") or {}}
+        v["answer"] = v["once"] = None
     for k, v in c["calls"].items():
         v["tool"] = "test_" + k.replace(".", "_")
         v["args"] = {"key": "$key", **{f: f for f in "id to to_name person prospect subject body slot who about approval_id tool text why note topic question stage reason order_id kind request client_name".split()}}
@@ -81,10 +82,10 @@ def named_only() -> dict:
     return c
 
 
-def test_the_shipped_contract_is_empty_and_refuses():
+def test_the_shipped_contract_has_gaps_and_refuses():
     gaps = simhours.missing(yaml.safe_load(simhours.CONTRACT.read_text(encoding="utf-8")))
-    assert "calls.mail.send.tool" in gaps and "serves.event.tool" in gaps
-    assert {"events.mail_in.subject", "events.owner_decision.values.decision.reject", "calls.mail.send.args", "serves.event.args.data"} <= set(simhours.missing(named_only()))
+    assert "calls.mail.send.tool" in gaps and "events.mail_in.fields.body" in gaps and not [g for g in gaps if g.startswith("serves.")]
+    assert {"events.mail_in.subject", "events.owner_decision.values.decision.reject", "calls.mail.send.args", "events.mail_in.fields.from"} <= set(simhours.missing(named_only()))
     assert not simhours.missing(filled())
 
 
@@ -199,3 +200,92 @@ def test_one_event_we_cannot_read_does_not_stop_the_week(tmp_path):
     live.turn()
     status = {r["id"]: r["status"] for r in live.store.q("SELECT id, status FROM events")}
     assert (status["bad"], status["good"]) == ("failed", "done") and "larkfield" in " ".join(notes)
+
+
+def test_a_repeated_message_and_a_made_up_world_change_nothing(tmp_path):
+    f = simhours.Front(filled(), tmp_path)
+    start = {"now": "2027-01-04T08:00", "token": "t"}
+    f.call("test_start", {**start, "url": "http://check.invalid"}, "m0")          # what Check contract sends
+    f.call("test_event", {"id": "e0", "type": "test.new_prospect", "data": {}}, "m1")
+    assert not f.call("test_status", {})["started"]
+    f.call("test_start", {**start, "url": "https://world.example/mcp"}, "m2")
+    e = {"id": "e1", "type": "test.new_prospect", "now": "2027-01-04T09:00", "data": {}}
+    first = f.call("test_event", e, "m3")
+    assert first == f.call("test_event", e, "m3") and not first["duplicate"]      # same message: the first answer
+    assert f.call("test_event", e, "m4")["duplicate"]                             # new message, same event
+    with pytest.raises(ValueError):
+        f.call("test_start", {**start, "url": "https://other.example/mcp"}, "m5")
+    assert simhours.Store(tmp_path / "agent.db").one("SELECT COUNT(*) n FROM events")["n"] == 1
+
+
+def test_learning_over_the_relay_records_shapes_and_no_secrets(tmp_path):
+    c = yaml.safe_load(simhours.CONTRACT.read_text(encoding="utf-8"))
+    start = {"brief": "sell", "world": {"mcp_url": "https://world.example/mcp", "app_token": "eyJabc.def", "expires_at": "2026"}, "mcp": {"headers": {"Authorization": "Bearer zzz"}}}
+    items = [{"message_id": "a", "kind": "health", "tool": "describe", "args": {}}, {"message_id": "b", "kind": "call", "tool": "start_session", "args": start},
+             {"message_id": "b", "kind": "call", "tool": "start_session", "args": start}, {"message_id": "c", "kind": "call", "tool": "deliver", "args": {"event_id": "r1"}},
+             {"message_id": "d", "kind": "call", "tool": "nope", "args": {}}]
+    todo, replies = list(items), []
+    s = Stub({"endpoint_inbox_next": lambda a: {"item": todo.pop(0) if todo else None}, "endpoint_inbox_ack": lambda a: {"acked": True},
+              "endpoint_reply": lambda a: replies.append(a) or {"status": "accepted"}})
+    f, client = simhours.Recorder(c, tmp_path), McpClient(s.url, SECRET)
+    while simhours.relay_once(f, client):
+        pass
+    assert replies[0]["output"]["contract_version"] == "1" and replies[1] == replies[2]
+    assert replies[3]["output"] == {"event_id": "r1", "status": "ignored"}
+    text = (tmp_path / "learned.jsonl").read_text(encoding="utf-8")
+    assert text.count("start_session") == 1 and "app_token" in text and "https://world.example/mcp" in text
+    assert "eyJ" not in text and "zzz" not in text
+    # the real front refuses a tool it doesn't have, and says so
+    todo.append(items[-1])
+    simhours.relay_once(simhours.Front(c, tmp_path / "f"), client)
+    assert replies[-1]["error"] == {"code": "not_supported"}
+
+
+def test_the_front_door_answers_as_the_guide_says(tmp_path):
+    """The shapes of "Operator contract v1", with the shipped contract file."""
+    c = yaml.safe_load(simhours.CONTRACT.read_text(encoding="utf-8"))
+    f, now = simhours.Front(c, tmp_path), {"virtual_now": "2027-01-04T08:00:00Z"}
+    start = {"run_id": "r1", "client_name": "K", "brief": "b", "goal": {"text": "t", "measure": "m"}, **now}
+    world = lambda url: {"world": {"mcp_url": url, "operator_token": "tok", "expires_at": "x"}}
+    assert f.call("describe", {}) == {"contract": "operator", "contract_version": "1", "name": "kestrel-operator", "version": "3"}
+    assert f.call("start_session", {**start, "run_id": "check", **world("http://check.invalid")}) == {"accepted": True}
+    assert f.call("stop", {"stop_id": "s0", "reason": "check", **now}) == {"stopped": True, "open_actions": 0}
+    assert f.call("status", {}) == {"state": "idle"} and not (tmp_path / "KILL").exists()     # the check held nothing
+    assert f.call("start_session", {**start, **world("https://w.example/mcp")}, "a") == f.call("start_session", {**start, **world("https://w.example/mcp")}, "b") == {"accepted": True}
+    tick = {"event_id": "e1", "kind": "tick", "payload": {}, **now}
+    assert f.call("deliver", tick) == {"event_id": "e1", "status": "accepted"}
+    assert f.call("deliver", {**tick, "event_id": "e2", "kind": "delivery.updated"}) == {"event_id": "e2", "status": "ignored"}
+    mail = {**tick, "event_id": "e3", "kind": "mail.received"}
+    assert f.call("deliver", mail, "c") == f.call("deliver", mail, "d") == {"event_id": "e3", "status": "accepted"}
+    s = simhours.Store(tmp_path / "agent.db")
+    assert s.one("SELECT COUNT(*) n FROM events")["n"] == 1 and s.get("session")["brief"] == "b"
+    assert f.call("status", {}) == {"state": "working"}
+    assert f.call("stop", {"stop_id": "s1", "reason": "r", **now})["stopped"] and f.call("status", {}) == {"state": "stopped"}
+
+
+def test_nothing_is_written_after_a_stop_is_answered(tmp_path):
+    """The stop arrives while a write is on its way: that one ends first, and the next is refused."""
+    c, log, inside, go = filled(), [], threading.Event(), threading.Event()
+
+    class Slow:
+        def call(self, tool, args):
+            inside.set()
+            go.wait(5)
+            log.append(tool)
+            return {}
+    services = simhours.Services(c, Slow(), lambda: "", (tmp_path / "KILL").exists)
+    simhours.Store(tmp_path / "agent.db").put("live_start", "2027-01-04T08:00")
+    writer = threading.Thread(target=lambda: services.call("mail.send", "k", {}))
+    writer.start()
+    inside.wait(5)
+    stopper = threading.Thread(target=lambda: log.append(simhours.Front(c, tmp_path).call("test_stop", {})["stopped"]))
+    stopper.start()
+    stopper.join(0.5)
+    assert stopper.is_alive() and not log
+    go.set()
+    writer.join(5)
+    stopper.join(5)
+    assert log == ["test_mail_send", True]
+    with pytest.raises(simhours.Killed):
+        services.call("owner.notify", "k2", {})
+    assert len(log) == 2

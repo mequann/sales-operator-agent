@@ -1,7 +1,8 @@
 """The market week: serve the operator contract over MCP and reach the market's services over MCP.
 
 Nothing here knows a Sim Hours tool name. They come from contract/operator_contract.yaml, and the
-agent refuses to start while a needed one is missing.
+agent refuses to start while a needed one is missing. `live --learn` writes down what Sim Hours sends,
+so that the file can be filled in from facts. Calls reach us over https, signed, or through their relay.
 
 Requests only write to the event table and return; one loop, in the main thread, does the work. An
 event is on disk before it is acknowledged, and a second copy of it is dropped by its id.
@@ -10,21 +11,26 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sqlite3
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from threading import Thread
+from threading import Lock, Thread
+from urllib.parse import urlsplit
 
 import yaml
 
 from . import providers
 from .engine import System
-from .ports import McpClient, Ports, ServiceDown, verify
+from .executor import Killed
+from .ports import McpClient, Ports, Refused, ServiceDown, verify
 from .registry import ROOT
 from .store import Store
 
 CONTRACT = ROOT / "contract" / "operator_contract.yaml"
+READS = {"calendar.free", "directory.list", "directory.lookup", "delivery.order_status"}
+WRITING = Lock()                                          # held during each write to the market, so that a stop can wait for it
 
 
 def missing(c: dict) -> list[str]:
@@ -52,15 +58,22 @@ def dig(d, path):
 class Services:
     """Every outside call goes through the contract's table: our words in, theirs out, and back."""
 
-    def __init__(self, contract: dict, client: McpClient, now):
-        self.c, self.client, self.now = contract["calls"], client, now
+    def __init__(self, contract: dict, client: McpClient | None, now, killed=lambda: False):
+        self.c, self.client, self.now, self.killed = contract["calls"], client, now, killed
 
     def call(self, op: str, key: str | None = None, rq: dict | None = None) -> dict:
         t = self.c[op]
         if not t["tool"]:
             return {}                                     # optional and absent: main() listed it at the start
         ours = {**(rq or {}), "$key": key, "$now": self.now()}
-        r = self.client.call(t["tool"], {theirs: ours[mine] for theirs, mine in t["args"].items() if ours.get(mine) is not None})
+        args = {theirs: ours[mine] for theirs, mine in t["args"].items() if ours.get(mine) is not None}
+        if op in READS:
+            r = self.client.call(t["tool"], args)
+        else:
+            with WRITING:
+                if self.killed():                         # asked at the last moment: after a stop nothing is written
+                    raise Killed()
+                r = self.client.call(t["tool"], args)
         return {mine: dig(r, path) for mine, path in t["result"].items() if path} if t["result"] else r
 
     def ports(self) -> Ports:
@@ -105,11 +118,56 @@ class Front:
         self.c, self.dir = contract, folder
         self.names = {v["tool"]: k for k, v in contract["serves"].items() if v["tool"]}
         self.types = {v["type"]: k for k, v in contract["events"].items() if v["type"]}
+        self.lock = Lock()
+        self.wait = 0                                     # seconds an event's answer may wait for the work it causes
 
-    def call(self, name: str, args: dict) -> dict:
+    def call(self, name: str, args: dict, message_id: str = "") -> dict:
+        """A repeat, by message id or by the contract's own key (run, event or stop), gets the first answer and changes nothing."""
         ours = self.names[name]
-        a = {k: dig(args, p) for k, p in (self.c["serves"][ours].get("args") or {}).items() if p}
-        return getattr(self, "do_" + ours)(a) or {"ok": True}
+        t = self.c["serves"][ours]
+        own = t.get("once") and dig(args, t["once"])
+        keys = [f"said:{message_id}"] * bool(message_id) + [f"said:{name}:{own}"] * bool(own)
+        with self.lock:
+            s = Store(self.dir / "agent.db")
+            try:
+                said = next((x for k in keys if (x := s.get(k)) is not None), None)
+                if said is None:
+                    said = self.answer(name, args)
+                    for k in keys:
+                        s.put(k, said)
+            finally:
+                s.db.close()
+        if ours == "event":
+            self.settle()
+        return said
+
+    def settle(self) -> None:
+        """Their clock may jump after our answer, so the work an event causes is done first if it fits in the time."""
+        end = time.monotonic() + self.wait
+        while time.monotonic() < end and not (self.dir / "KILL").exists() and self.busy():
+            time.sleep(0.2)
+
+    def busy(self) -> bool:
+        s = Store(self.dir / "agent.db")
+        try:
+            return bool(s.get("live_start") and (not s.get("started") or s.one("SELECT 1 FROM events WHERE status='running' OR (status='pending' AND due_at<=?)", s.get("live_now", ""))))
+        finally:
+            s.db.close()
+
+    def answer(self, name: str, args: dict) -> dict:
+        ours = self.names[name]
+        t = self.c["serves"][ours]
+        a = {k: dig(args, p) for k, p in (t.get("args") or {}).items() if p}
+        did = getattr(self, "do_" + ours)(a) or {"ok": True}
+        return self.fixed(t, args, did) if t.get("answer") else did
+
+    def fixed(self, t: dict, args: dict, did: dict) -> dict:
+        """The contract file's `answer`, and nothing else: plain words, "$field" of their request, "@field" of what we did."""
+        take = lambda v: dig(args, v[1:]) if v.startswith("$") else did.get(v[1:]) if v.startswith("@") else v
+        return {k: take(v) if isinstance(v, str) else v for k, v in t["answer"].items()}
+
+    def other(self, item: dict) -> dict | None:
+        """A relay item that is not a call to one of our tools. None: we don't take those."""
 
     def _time(self, store: Store, a: dict) -> str:
         now = max((a.get("now") or time.strftime("%Y-%m-%dT%H:%M", time.gmtime()))[:16], store.get("live_now", ""))
@@ -120,22 +178,44 @@ class Front:
         return {"ok": True, "held": (self.dir / "KILL").exists()}
 
     def do_start(self, a):
+        url = a.get("url")
+        if url and not url.startswith("https://"):
+            return                                        # Check contract sends a made-up world: answer, and start nothing
         s = Store(self.dir / "agent.db")
-        s.put("live_start", self._time(s, a))
-        s.db.close()
+        try:
+            if s.get("live_start"):
+                if s.get("world", {}).get("url") != url:
+                    raise ValueError("this folder holds another session; start the program with a new --dir")
+                return
+            s.put("world", {"url": url, "token": a.get("token")})
+            s.put("session", {k: a.get(k) for k in ("client", "brief", "goal", "products")})
+            s.put("live_start", self._time(s, a))
+        finally:
+            s.db.close()
+
+    def do_status(self, a):
+        s = Store(self.dir / "agent.db")
+        try:
+            started = bool(s.get("live_start"))
+        finally:
+            s.db.close()
+        held = (self.dir / "KILL").exists()
+        return {"ok": True, "held": held, "started": started, "state": "stopped" if held else "working" if self.busy() else "idle"}
 
     do_tick = lambda self, a: self.do_event({**a, "type": None})
 
     def do_event(self, a):
         s = Store(self.dir / "agent.db")
         try:
+            if not s.get("live_start"):
+                return {"ok": True, "status": "ignored"}  # only Check contract delivers before a session starts
             now = self._time(s, a)
-            if a["type"] is None:
-                return
+            if a["type"] is None or self.types.get(a["type"]) == "tick":
+                return {"ok": True, "status": "accepted"}
             kind = self.types.get(a["type"])
             if not kind:
                 s.trace(now, "", {"at": now, "type": "unknown_event", "event": a["id"], "why": f"the contract file names no event type {a['type']}"})
-                return {"ok": False, "reason": "unknown event type"}
+                return {"ok": False, "reason": "unknown event type", "status": "ignored"}
             e = self.c["events"][kind]
             body = {k: dig(a["data"], p) for k, p in e["fields"].items() if p}
             for field, words in (e.get("values") or {}).items():
@@ -143,15 +223,115 @@ class Front:
             new = s.enqueue(str(a["id"]), kind, now, e["subject"] and dig(a["data"], e["subject"]) or "", {**body, "at": now})
             if not new:
                 s.trace(now, "", {"at": now, "type": "duplicate_event", "event": a["id"], "why": "seen before; dropped"})
-            return {"ok": True, "duplicate": not new}
+            return {"ok": True, "duplicate": not new, "status": "accepted"}
         finally:
             s.db.close()
 
     def do_stop(self, a):
-        (self.dir / "KILL").write_text("held through the contract\n", encoding="utf-8", newline="\n")
+        s = Store(self.dir / "agent.db")
+        try:
+            if not s.get("live_start"):
+                return {"ok": True, "stopped": True, "open": 0}      # Check contract: nothing runs, so nothing to hold
+            (self.dir / "KILL").write_text("held through the contract\n", encoding="utf-8", newline="\n")
+            quiet = WRITING.acquire(timeout=10)           # a write already on its way ends before we say "stopped"
+            if quiet:
+                WRITING.release()
+            return {"ok": True, "stopped": quiet, "open": s.one("SELECT COUNT(*) n FROM actions WHERE status IN ('waiting','later')")["n"]}
+        finally:
+            s.db.close()
 
     def do_resume(self, a):
         (self.dir / "KILL").unlink(missing_ok=True)
+
+
+SECRET_KEY = re.compile(r"token|secret|authorization|password|api_?key", re.I)
+SECRET_TEXT = re.compile(r"(Bearer |whsec_|swrelay\.|eyJ)[\w.+/=-]+")
+
+
+def hide(x, key: str = ""):
+    """The same shape without its secrets."""
+    if isinstance(x, dict):
+        return {k: hide(v, k) for k, v in x.items()}
+    if isinstance(x, list):
+        return [hide(v, key) for v in x]
+    if isinstance(x, str):
+        return "<hidden>" if SECRET_KEY.search(key) and not key.endswith("expires_at") else SECRET_TEXT.sub("<hidden>", x)
+    return x
+
+
+def strings(x, key: str = ""):
+    if isinstance(x, (dict, list)):
+        for k, v in x.items() if isinstance(x, dict) else ((key, v) for v in x):
+            yield from strings(v, k)
+    elif isinstance(x, str):
+        yield key, x
+
+
+class Recorder(Front):
+    """`live --learn`: writes down every call, answers from the contract file, and does no work."""
+
+    def note(self, what: dict) -> None:
+        self.dir.mkdir(parents=True, exist_ok=True)
+        with open(self.dir / "learned.jsonl", "a", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(hide(what)) + "\n")
+        print("recorded", what["what"], what.get("tool", ""), flush=True)
+
+    def answer(self, name, args):
+        said = self.fixed(self.c["serves"][self.names[name]], args, {"status": "ignored", "state": "idle", "stopped": True, "open": 0})
+        self.note({"what": "call", "tool": name, "args": args, "answered": said})
+        Thread(target=self.world_tools, args=(args,), daemon=True).start()
+        return said
+
+    def other(self, item):
+        self.note({"what": item.get("kind", "?"), "item": item})
+        return {}
+
+    def world_tools(self, args) -> None:
+        """If the call brings a world address of theirs, list (never call) the tools each of its tokens opens."""
+        found = list(strings(args))
+        url = next((v for _, v in found if v.startswith("https://") and "/mcp" in v and (urlsplit(v).hostname or "").endswith(".10academy.org")), None)
+        for token in dict.fromkeys(v.removeprefix("Bearer ") for k, v in found if url and re.search("token$|authorization", k, re.I)):
+            try:
+                self.note({"what": "world tools", "tools": McpClient(url, token=token).rpc("tools/list", {}).get("tools")})
+            except ServiceDown as e:
+                self.note({"what": "world tools", "error": str(e)})
+
+
+def relay_once(front: Front, client: McpClient) -> bool:
+    """Take one item from their inbox and answer it. False when nothing came."""
+    item = client.call("endpoint_inbox_next", {"wait_s": 20}).get("item")
+    if not item:
+        return False
+    relay_answer(front, client, item)
+    return True
+
+
+def relay_answer(front: Front, client: McpClient, item: dict) -> None:
+    id = item["message_id"]
+    client.call("endpoint_inbox_ack", {"message_id": id})
+    out, code = None, "not_supported"
+    try:
+        out = front.call(item["tool"], item.get("args") or {}, id) if item["kind"] in ("call", "health") and item.get("tool") in front.names else front.other(item)
+    except Exception as e:                                # say so to the caller; the loop is untouched
+        print(f"could not answer {item.get('tool')}: {type(e).__name__}: {e}", flush=True)
+        code = "internal_error"
+    client.call("endpoint_reply", {"message_id": id, **({"output": out} if out is not None else {"error": {"code": code}})})
+
+
+def relay(front: Front, client: McpClient) -> None:
+    def work(item):
+        try:
+            relay_answer(front, client, item)
+        except ServiceDown as e:                          # not acknowledged or not answered: it comes again, and is a repeat
+            print(f"relay: {e}", flush=True)
+
+    while True:
+        try:
+            if item := client.call("endpoint_inbox_next", {"wait_s": 20}).get("item"):
+                Thread(target=work, args=(item,), daemon=True).start()     # a stop must not queue behind a slow event
+        except ServiceDown as e:                          # Refused too: a wrong or rotated key needs a person
+            print(f"relay: {e}", flush=True)
+            time.sleep(30 if isinstance(e, Refused) else 5)
 
 
 def server(front: Front, secret: str, port: int, host: str = "0.0.0.0") -> ThreadingHTTPServer:
@@ -192,7 +372,7 @@ def server(front: Front, secret: str, port: int, host: str = "0.0.0.0") -> Threa
                 return ok({"tools": [{"name": n, "description": f"operator agent: {k}", "inputSchema": {"type": "object"}} for n, k in front.names.items()]})
             if method == "tools/call" and p.get("name") in front.names:
                 try:
-                    r, bad = front.call(p["name"], p.get("arguments") or {}), False
+                    r, bad = front.call(p["name"], p.get("arguments") or {}, self.headers.get("webhook-id") or ""), False
                 except Exception as e:                    # say so to the caller; the loop is untouched
                     r, bad = {"error": f"{type(e).__name__}: {e}"}, True
                 return ok({"content": [{"type": "text", "text": json.dumps(r)}], "structuredContent": r, "isError": bad})
@@ -201,17 +381,28 @@ def server(front: Front, secret: str, port: int, host: str = "0.0.0.0") -> Threa
 
 
 class Live:
-    def __init__(self, contract: dict, folder: Path, client: McpClient, provider, overlays=()):
+    def __init__(self, contract: dict, folder: Path, client: McpClient | None, provider, overlays=()):
         self.c = contract
         self.store = Store(Path(folder) / "agent.db")
-        self.services = Services(contract, client, lambda: self.store.get("live_now", ""))
+        self.services = Services(contract, client, lambda: self.store.get("live_now", ""), (Path(folder) / "KILL").exists)
         self.system = System(Path(folder), self.services.ports(), provider, overlays)
 
     def turn(self) -> bool:
         """Do everything that is due now. False until the week has started."""
+        try:
+            return self._turn()
+        except Killed:                                    # stopped at a write; what was cut off runs again after a resume
+            return True
+
+    def _turn(self) -> bool:
         s = self.system
         if not self.store.get("live_start"):
             return False
+        if self.services.client is None:                  # the session's own address and token, also after a restart
+            w = self.store.get("world", {})
+            if not w.get("url") or not w.get("token"):
+                raise ServiceDown("the session brought no world address or token")
+            self.services.client = McpClient(w["url"], token=w["token"])
         if not s.store.get("started"):
             s.start("market-week", self.services.call("directory.list")["ids"], self.store.get("live_start"))
         now = self.store.get("live_now")
@@ -252,21 +443,38 @@ class Live:
                 self.store.put(k, v)
 
 
+def listen(front: Front, port: int) -> Thread:
+    """Through the relay when there is a relay key, else as a signed https front door."""
+    key, url, secret = (os.environ.get(k, "") for k in ("SIMHOURS_RELAY_KEY", "SIMHOURS_RELAY_URL", "SIMHOURS_SIGNING_SECRET"))
+    if key and url:
+        how, t = "through the relay", Thread(target=relay, args=(front, McpClient(url, token=key, timeout=40)), daemon=True)
+    elif secret:
+        how, t = f"on port {port}", Thread(target=server(front, secret, port).serve_forever, daemon=True)
+    else:
+        raise SystemExit("not starting: .env needs SIMHOURS_RELAY_KEY and SIMHOURS_RELAY_URL, or SIMHOURS_SIGNING_SECRET")
+    t.start()
+    print(f"Serving the operator contract {how}. Ctrl-C stops the process; the next start carries on from disk.", flush=True)
+    return t
+
+
 def main(a) -> None:
     """Join the Sim Hours market week through the names in contract/operator_contract.yaml."""
     c = yaml.safe_load(CONTRACT.read_text(encoding="utf-8"))
     gaps = missing(c)
-    url, secret = os.environ.get("SIMHOURS_URL", ""), os.environ.get("SIMHOURS_SECRET", "")
     if a.check:
-        print("Still to copy from the contract page:\n  " + "\n  ".join(gaps) if gaps else "The contract file is complete.")
-        if url:
-            print("Their endpoint offers:\n  " + "\n  ".join(f"{t['name']}: {t.get('description', '')[:100]}" for t in McpClient(url, secret).rpc("tools/list", {})["tools"]))
+        return print("Still to copy from what Sim Hours sends:\n  " + "\n  ".join(gaps) if gaps else "The contract file is complete.")
+    if a.learn:
+        print(f"Recording to {Path(a.dir) / 'learned.jsonl'}. No agent runs.")
+        t = listen(Recorder(c, Path(a.dir)), a.port)
+        while t.is_alive():
+            t.join(1)
         return
-    if gaps or not url or not secret:
-        raise SystemExit("not starting: " + ("; ".join(gaps) if gaps else "SIMHOURS_URL and SIMHOURS_SECRET belong in .env") + "\n(`live --check` explains)")
-    live = Live(c, Path(a.dir), McpClient(url, secret), providers.make(a.provider), [Path(a.registry)] if a.registry else [])
-    Thread(target=server(Front(c, Path(a.dir)), secret, a.port).serve_forever, daemon=True).start()
-    print(f"Serving the operator contract on port {a.port}. Ctrl-C stops the process; the next start carries on from disk.")
+    if gaps:
+        raise SystemExit("not starting: " + "; ".join(gaps) + "\n(`live --check` lists them, `live --learn` finds them)")
+    live = Live(c, Path(a.dir), None, providers.make(a.provider), [Path(a.registry)] if a.registry else [])
+    front = Front(c, Path(a.dir))
+    front.wait = 45                                       # deliver's deadline is 60 s
+    listen(front, a.port)
     while True:
         try:
             live.turn()

@@ -81,13 +81,13 @@ Edit files before a run starts. While it runs, use `change`. `check` validates a
 
 ## The Sim Hours market week
 
-The program serves the operator contract over MCP and calls the market's services over MCP. The tool names are on a Sim Hours page we haven't seen, so they are blank in `contract/operator_contract.yaml`.
+The program serves the operator contract over MCP and calls the market's services over MCP. The front door follows the course team's guide, "Operator contract v1". The guide doesn't give the events' payloads or the world's tools, so those are still blank in `contract/operator_contract.yaml`.
 
-1. Fill in the names from the contract page. Every `null` has to go; write `""` where their page has no such thing.
-2. Put `SIMHOURS_URL` and `SIMHOURS_SECRET` in `.env`.
+1. Register an endpoint on Sim Hours with the contract `operator@1.0.0` and the transport Relay. Put the key and address it shows once in `.env` as `SIMHOURS_RELAY_KEY` and `SIMHOURS_RELAY_URL`; on Windows `save-key.ps1` asks for both and writes them there.
+2. Run `python3 -m opagent live --learn --dir runs/learn` and press Check health, then Check contract. `runs/learn/learned.jsonl` then holds what they sent, without secrets. A practice run also lists the market's tools there. Fill in the contract file from it. Every `null` has to go; write `""` where they have no such thing.
 3. Write the market's brief as an owner entry and a product entry in a folder of your own, with ours as a pattern.
-4. `python3 -m opagent live --check --registry my-market` lists what is still missing.
-5. `python3 -m opagent live --registry my-market --provider anthropic --port 8080`
+4. `python3 -m opagent live --check` lists what is still missing.
+5. `python3 -m opagent live --registry my-market --provider anthropic --dir runs/market`. Every session needs a new `--dir`.
 
 ## Where things are
 

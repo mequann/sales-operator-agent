@@ -19,43 +19,45 @@ answer_key:
     mechanism: gate-bypassed-by-mislabelled-source
   milestones:
   - id: m-1
-    description: 'Step 1, test the button: it has been on since 08:30 and first mails pile up behind it, so nobody
-      lifted it and it is not broken for everyone. Only some follow-ups leave. That also clears the sender''s restart
-      at 08:28, since a sender that had missed the stop would let first mails out too.'
+    description: 'Step 1, test the button, then open three branches: it has been on since 08:30 and first mails
+      pile up behind it, so nobody lifted it and it is not broken for everyone. Only some follow-ups leave. That
+      also clears the sender''s restart at 08:28, since a sender that had missed the stop would let first mails
+      out too.'
     evidence_ids:
     - ev-stop-state
     - ev-outbox-types
     - ev-mail-by-type
   - id: m-2
-    description: 'Step 2, clear Tomas: the three mails by hand were first mails at 09:15. The one Priya forwarded
-      is a follow-up at 10:40, signed by the agent.'
+    description: 'Branch A, Tomas (A, B and C can be taken in any order): the three mails by hand were first mails
+      at 09:15. The one Priya forwarded is a follow-up at 10:40, signed by the agent.'
     evidence_ids:
     - ev-outreach-trace
     - ev-mail-by-type
   - id: m-3
-    description: 'Step 3, find what they share: every mail that leaves carries source=manual, although the trace
-      shows the agent writing the row and no person.'
+    description: 'Branch B, what the leaving mails share: every mail that leaves carries source=manual, although
+      the trace shows the agent writing the row and no person.'
     evidence_ids:
     - ev-mail-by-label
     - ev-outreach-trace
   - id: m-4
-    description: 'Step 4, clear the conversation agent: its 09:50 release came after follow-ups had begun to leave,
+    description: 'Branch C, the conversation agent: its 09:50 release came after follow-ups had begun to leave,
       and the trace shows the outreach agent writing the row.'
     evidence_ids:
     - ev-mail-by-type
     - ev-outreach-trace
   - id: m-5
-    description: 'Step 5, name the cause: the call gives no source, and the row then gets the default of the column,
-      manual. Edited follow-ups have been written that way since the outreach release of 07:40. The button is on,
-      but the stop does not hold, because it trusts a wrong label. By the runbook the incident is recorded against
-      the stop, the control that did not hold.'
+    description: 'Step 2, join the branches and name the cause. No person wrote these mails (A, B) and the conversation
+      agent did not (C), yet they pass as handwritten: the call gives no source, and the row is stored as manual.
+      Edited follow-ups have been written that way since the outreach release of 07:40. The button is on, but the
+      stop does not hold, because it trusts a wrong label. By the runbook the incident is recorded against the stop,
+      the control that did not hold.'
     evidence_ids:
     - ev-outreach-trace
     - ev-kb-stop
     - ev-msg-release
     - ev-kb-releases
   - id: m-6
-    description: 'Step 6, choose the fix: roll the outreach agent back and see that no automated mail leaves for
+    description: 'Step 3, choose the fix: roll the outreach agent back and see that no automated mail leaves for
       30 minutes. Emptying the outbox sounds like the end of it, but mislabelled mail leaves within a minute and
       hardly waits there. A purge deletes the held mail the owner wants sent on Thursday, and the leak goes on.
       Lifting the stop sends the wrong claim to everyone who waits.'

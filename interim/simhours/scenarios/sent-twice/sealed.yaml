@@ -16,43 +16,46 @@ answer_key:
     mechanism: non-idempotent-consumer
   milestones:
   - id: m-1
-    description: 'Step 1, size it: Millrace is not alone. The mail service accepted several single outbox rows more
-      than once, while the report, which counts rows, shows one each.'
+    description: 'Step 1, size it, then open three branches: Millrace is not alone. The mail service accepted several
+      single outbox rows more than once, while the report, which counts rows, shows one each.'
     evidence_ids:
     - ev-mail-repeats
     - ev-millrace-headers
   - id: m-2
-    description: 'Step 2, date it: the first repeat comes after 08:40. That clears the mail delay, which ended at
-      08:05, and Foxglove, whose own server doubles every mail from everyone.'
+    description: 'Branch A, the mail service and Foxglove (A, B and C can be taken in any order): the first repeat
+      comes after 08:40. That clears the mail delay, which ended at 08:05. It does not clear Foxglove, whose double
+      came later; Priya does when asked, since every mail from everyone shows twice there.'
     evidence_ids:
     - ev-mail-repeats
     - ev-sender-log
     - ev-mail-status
     - ev-msg-foxglove
   - id: m-3
-    description: 'Step 3, clear the conversation agent: Stonebridge had two mails by 08:52, before its release of
-      09:05, and it has no way to send. Rolling it back is the tempting wrong fix.'
+    description: 'Branch B, the conversation agent: Stonebridge had two mails by 08:52, before its release of 09:05,
+      and that release never touches a row in the outbox, as Tomas says when asked. Rolling it back is the tempting
+      wrong fix.'
     evidence_ids:
     - ev-request-log
     - ev-releases
   - id: m-4
-    description: 'Step 4, separate trigger from cause: the supervisor replaced workers just as often under the old
-      release, and at 08:32 a second try of a Mapleton row got the first mail back instead of a new one. A replacement
-      alone is harmless, so something changed in how a second try looks.'
+    description: 'Branch C, the supervisor, trigger or cause: it replaced workers just as often under the old release,
+      and at 08:32 a second try of a Mapleton row got the first mail back instead of a new one. A replacement alone
+      is harmless, so something changed in how a second try looks.'
     evidence_ids:
     - ev-supervisor
     - ev-request-log
   - id: m-5
-    description: 'Step 5, name the cause: before 08:40 both tries of a row carried one idempotency key and returned
+    description: Step 2, join the branches and name the cause. A dates it to 08:40, B leaves only the sender, C
+      shows a replacement alone is harmless. Before 08:40 both tries of a row carried one idempotency key and returned
       one mail id. After it each try has its own key, so the mail service sends again. This needs the request log
-      read against the delivery decision.'
+      read against the delivery decision.
     evidence_ids:
     - ev-request-log
     - ev-kb-delivery
   - id: m-6
-    description: 'Step 6, choose the fix: only going back to the earlier sender restores one key per row, and the
+    description: 'Step 3, choose the fix: only going back to the earlier sender restores one key per row, and the
       check is 30 minutes without a repeat. A restart keeps the release. Emptying the outbox deletes mail still
-      owed, which exists nowhere else, and the next rows are sent twice all the same.'
+      owed, which exists nowhere else, and later rows can still be sent twice.'
     evidence_ids:
     - ev-kb-releases
     - ev-kb-waiting

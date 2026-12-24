@@ -1,25 +1,36 @@
-# How our names map to the operator contract on the Sim Hours page. We have not seen that page, so every
-# name of theirs is null, and `python -m opagent live` refuses to start while any needed one is.
-# Fill in from the contract page; `python -m opagent live --check` lists what is still missing and what
-# their endpoint offers. null means "not copied yet"; write "" when their page has no such thing. Paths are dotted: `result.slots` means answer["result"]["slots"].
+# How our names map to the Sim Hours endpoint contract operator@1.0.0 ("General operator front door").
+# `serves` and the event kinds are from the course team's guide "Operator contract v1", posted on 24 December 2026.
+# The guide does not say what an event's payload holds or which tools the world offers, so those are null, and
+# `python -m opagent live` refuses to start while a needed one is. `live --learn` records them from real calls;
+# `live --check` lists what is still missing. null means "not seen yet"; write "" when they have no such thing.
+# Paths are dotted: `result.slots` means answer["result"]["slots"].
 
-# Tools they call on our endpoint. `args` says where our value is in their arguments.
+# Tools they call on our endpoint. `args`: where our value is in their arguments. `once`: their key for a repeat.
+# `answer`: exactly what we return: plain words, "$field" of their request, "@field" of what we did.
 serves:
-  health: {tool: null, needed: true}
-  start:  {tool: null, needed: true,  args: {now: null}}                    # the week begins; the brief is loaded as registry entries beforehand
-  event:  {tool: null, needed: true,  args: {id: null, type: null, now: null, data: null}}
-  tick:   {tool: null, needed: false, args: {now: null}}                    # simulated time moved on with nothing new
-  stop:   {tool: null, needed: false, args: {}}                             # kill switch on
-  resume: {tool: null, needed: false, args: {}}
+  health: {tool: describe, needed: true, answer: {contract: operator, contract_version: "1", name: kestrel-operator, version: "3"}}
+  start:
+    tool: start_session
+    needed: true
+    once: run_id
+    args: {now: virtual_now, url: world.mcp_url, token: world.operator_token, client: client_name, brief: brief, goal: goal, products: products}
+    answer: {accepted: true}
+  event:  {tool: deliver, needed: true, once: event_id, args: {id: event_id, type: kind, now: virtual_now, data: payload}, answer: {event_id: $event_id, status: "@status"}}
+  status: {tool: status,  needed: true, args: {}, answer: {state: "@state"}}
+  stop:   {tool: stop,    needed: true, once: stop_id, args: {}, answer: {stopped: "@stopped", open_actions: "@open"}}       # kill switch on
+  tick:   {tool: "", needed: false, args: {now: null}}                     # not a tool: it is an event kind, below
+  resume: {tool: "", needed: false, args: {}}                              # the contract has none: `python -m opagent resume` lifts a stop
 
-# Their event types, and where each of our fields is in the event's data.
+# Their event kinds, and where each of our fields is in the event's payload. The brief also names delivery.updated:
+# we ask for an order's state ourselves, so that one is answered "ignored" and noted in the trace.
 events:
-  mail_in:            {type: null, needed: true,  subject: null, fields: {message_id: null, from: null, subject: null, body: null}}
-  owner_decision:     {type: null, needed: true,  subject: null, fields: {approval_id: null, decision: null, edited: null, note: null}, values: {decision: {approve: null, reject: null, edit: null}}}
-  owner_change:       {type: null, needed: true,  subject: null, fields: {kind: null, id: null, patch: null, why: null}}
+  tick:               {type: tick, needed: true, subject: "", fields: {}}
+  mail_in:            {type: mail.received, needed: true,  subject: null, fields: {message_id: null, from: null, subject: null, body: null}}
+  owner_decision:     {type: approval.decided, needed: true,  subject: null, fields: {approval_id: null, decision: null, edited: null, note: null}, values: {decision: {approve: null, reject: null, edit: null}}}
+  owner_change:       {type: owner.changed, needed: true,  subject: null, fields: {kind: null, id: null, patch: null, why: null}}
   owner_answer:       {type: null, needed: false, subject: null, fields: {topic: null, answer: null}}
   owner_person_reply: {type: null, needed: false, subject: null, fields: {person: null, topic: null, answer: null}}
-  call_held:          {type: null, needed: false, subject: null, fields: {slot: null, notes: null}}
+  call_held:          {type: call.updated, needed: false, subject: null, fields: {slot: null, notes: null}}
   new_prospect:       {type: null, needed: false, subject: null, fields: {}}
 
 # Tools we call on their services. args: their argument -> our field ($key is the idempotency key, $now the time).

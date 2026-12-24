@@ -14,47 +14,51 @@ answer_key:
     mechanism: reply-webhook-dropped
   milestones:
   - id: m-1
-    description: 'Step 1, prove the reply arrived: Wanda''s no was in our inbox at 09:20, more than an hour before
-      the follow-up of 10:35. That rules out a lost or late mail.'
+    description: 'Step 1, prove the reply arrived, then open three branches: Wanda''s no was in our inbox at 09:20,
+      more than an hour before the follow-up of 10:35. That rules out a lost or late mail.'
     evidence_ids:
     - ev-inbox-log
     - ev-kingsford-thread
   - id: m-2
-    description: 'Step 2, find the gap: replies since 08:10 left the inbox, yet no company was marked as answered.
-      Before 08:10 both happened.'
+    description: 'Branch A, our own record (A, B and C can be taken in any order): replies since 08:10 left the
+      inbox, yet no company was marked as answered. Before 08:10 both happened.'
     evidence_ids:
     - ev-lead-state
     - ev-conversation-log
+    - ev-reply-deliveries
   - id: m-3
-    description: 'Step 3, clear the outreach agent: its 09:50 release changed one opening line, and mails to people
+    description: 'Branch B, the outreach agent: its 09:50 release changed one opening line, and mails to people
       who had answered began before it. Rolling it back changes the wording and nothing else. Ines knows of no earlier
       case, but the count of mails after an answer shows them.'
     evidence_ids:
     - ev-outreach-diff
     - ev-mail-after-reply
   - id: m-4
-    description: 'Step 4, clear the morning stop and the memory edits: the stop ended at 07:20, before any reply
-      was lost, and no memory change concerns an answer.'
+    description: 'Branch C, the morning stop and the memory edits: the stop ended at 07:20, before any reply was
+      lost, and the merge of the notes on Kingsford at 10:20 touched one company, while no reply since 08:10 was
+      recorded for any.'
     evidence_ids:
     - ev-stop-state
     - ev-inbox-log
     - ev-stop-note
     - ev-memory-audit
+    - ev-lead-state
   - id: m-5
-    description: 'Step 5, name the cause: messages are now deleted 0.04 seconds after receipt, and the batch closes
-      before the four seconds of work are done. SQS can only redeliver what was not deleted, so the reply is lost
-      and the dead-letter queue stays empty. This needs the queue sample read against the delivery decision.'
+    description: Step 2, join the branches and name the cause. B and C are clear, and A puts the gap between reading
+      a reply and recording it. Messages are now deleted 0.04 seconds after receipt, and the batch closes before
+      the four seconds of work are done. SQS can only redeliver what was not deleted, so the reply is lost and the
+      dead-letter queue stays empty. This needs the queue sample read against the delivery decision.
     evidence_ids:
     - ev-reply-deliveries
     - ev-kb-delivery
   - id: m-6
-    description: 'Step 6, explain why two guards failed together: the policy check and the sender both read the
+    description: 'Step 3, explain why two guards failed together: the policy check and the sender both read the
       same missing record. Neither is broken.'
     evidence_ids:
     - ev-outreach-trace
     - ev-mail-after-reply
   - id: m-7
-    description: 'Step 7, choose the fix: roll the conversation agent back first, then replay the lost replies.
+    description: 'Step 4, choose the fix: roll the conversation agent back first, then replay the lost replies.
       A replay into the faulty release loses them again. Emptying the outbox is what the owner asks for, but it
       deletes mail owed to others, leaves every lost no unrecorded, and new follow-ups are written five minutes
       later.'

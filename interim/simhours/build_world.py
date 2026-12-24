@@ -7,7 +7,7 @@ from pathlib import Path
 import yaml
 
 HERE = Path(__file__).parent
-WORLD_ID, WORLD_VERSION = "software/kestrel-operator", "1.6.0"
+WORLD_ID, WORLD_VERSION = "software/kestrel-operator", "1.6.2"
 OWNER, OPS, FIN = "Kestrel's owner", "Tomas (operations)", "Ines (finance)"
 
 
@@ -77,28 +77,27 @@ DOCS = [
      "lines": ["The outbox is a pg-boss queue in our Postgres database.",
                "deleteAfterSeconds is for completed jobs, here mail that was sent. The pg-boss default is 7 days. We agreed on 3600, one hour.",
                "retentionSeconds is for jobs still in state created or retry, here mail nobody has sent yet. The pg-boss default is 14 days, 1209600. We agreed to keep the default.",
-               "pg-boss writes keep_until on a job when the job is added. Changing the queue later does not move jobs that already wait, so our housekeeping job must also renew keep_until on unsent mail in every run.",
+               "pg-boss writes keep_until on a job when the job is added. Changing the queue later does not move jobs that already wait, so keep_until must be renewed on unsent mail in every run.",
                "A stop of a few hours is therefore safe: waiting mail outlives it by days.",
                "Source: github.com/timgit/pg-boss, docs/api/queues.md and src/plans.ts, read 23 December 2026."]},
     {"id": "kb-delivery", "title": "Sending and receiving: Resend keys, Postmark posts, Amazon SQS", "kind": "decision", "owner": OPS, "updated": "2026-12-23",
      "keywords": ["idempotency", "retry", "webhook", "duplicate", "sqs", "visibility"],
-     "lines": ["Sending follows the Resend API. A repeated request with the same Idempotency-Key and the same content within 24 hours gets the first answer back and no second mail goes out. A new key means a new mail (resend.com/docs/dashboard/emails/idempotency-keys).",
-               "The transactional outbox can publish a message twice when the relay stops between publishing and noting it, so the receiver must recognise repeats (microservices.io/patterns/data/transactional-outbox.html).",
+     "lines": ["Sending follows the Resend API. A repeated request with the same Idempotency-Key and the same content within 24 hours gets the first answer back and no second mail goes out (resend.com/docs/dashboard/emails/idempotency-keys).",
+               "The transactional outbox delivers at least once, so the receiver must recognise repeats (microservices.io/patterns/data/transactional-outbox.html).",
                "Replies are posted to our endpoint as Postmark does: 200 ends it, 403 ends the retries, and any other answer is retried 10 times, from 1 minute to 6 hours apart (postmarkapp.com/developer/webhooks/inbound-webhook). The endpoint puts each one on an Amazon SQS queue and answers 200.",
-               "SQS hides a received message for the visibility timeout, 30 seconds by default, and shows it again unless the consumer deletes it. AWS says to delete after the processing is done (SQS developer guide, visibility timeout).",
+               "SQS hides a received message for the visibility timeout, 30 seconds by default, and shows it again unless the consumer deletes it (SQS developer guide, visibility timeout).",
                "After 5 receives without a delete, a message goes to our dead-letter queue (SQS maxReceiveCount). Pages read 23 December 2026."]},
     {"id": "kb-stop-and-labels", "title": "Stop button: what it holds", "kind": "decision", "owner": OWNER, "updated": "2026-12-23",
      "keywords": ["stop", "label", "manual", "automated"],
      "lines": ["The stop holds rows with source=automated. Rows with source=manual pass on purpose: a person must be able to answer a customer during a stop.",
-               "The writer of a row gives its source. It is a field in the job's data. The column has a default, so a row is never without one.",
-               "Postmark works the same way: the caller names the MessageStream of each mail, and a mail without one goes to the default Transactional stream, not to Broadcast (postmarkapp.com/support/article/1207).",
-               "SendGrid also leaves it to the caller: bypass_list_management is set per request and skips every suppression list (Twilio SendGrid docs, index of suppressions). Pages read 23 December 2026."]},
+               "Every row has a source. It is a field in the job's data, and the outbox shows it.",
+               "Postmark works the same way: the caller names the MessageStream of each mail (postmarkapp.com/support/article/1207). Page read 23 December 2026."]},
     {"id": "kb-offer-sheet", "title": "Offer sheet: how fresh it must be", "kind": "policy", "owner": OPS, "updated": "2026-12-23",
      "keywords": ["price", "offer", "age", "cache", "pull", "max-age"],
      "lines": ["Pulled over HTTP every 30 minutes. A sheet older than 45 minutes is too old to write a price from.",
                "RFC 9111, section 4.2: while a stored response is fresh, a cache may use it without contacting the origin server. It is fresh as long as its age is below max-age.",
                "RFC 9111, section 5.1: a response served from a store carries an Age header, in seconds. So a 200 alone does not show that the registry was asked.",
-               "The registry sends no max-age. A cache in front of it then needs a lifetime from our own settings, and that number decides how old a price may get. Source: rfc-editor.org/rfc/rfc9111, read 23 December 2026."]},
+               "The registry sends no max-age. Source: rfc-editor.org/rfc/rfc9111, read 23 December 2026."]},
     {"id": "kb-alerts", "title": "Alert rules", "kind": "runbook", "owner": OPS, "updated": "2026-12-23",
      "keywords": ["alert", "page", "threshold"],
      "lines": ["Outbox: more than 300 rows waiting, or 1 dead row.", "Sender: more than 2% failed sends in 10 minutes.", "Replies: more than 1% answers other than 200 in 5 minutes.",
@@ -268,8 +267,8 @@ one company at a time, with the offer sheet and the rules. The pilot agent reads
 the owner's edits, and no mail from outside.
 
 **What it is built on.** The outbox is a pg-boss queue in Postgres. Mails go out through an API that treats idempotency keys as Resend does.
-Replies are posted to an endpoint as Postmark does, and wait in Amazon SQS. The two are separate on purpose: one service sends, the other receives. The offer sheet is pulled over HTTP and follows RFC 9111. A row
-without a source gets the default, manual, as a Postmark mail without a MessageStream goes to the default stream. The runbooks name each
+Replies are posted to an endpoint as Postmark does, and wait in Amazon SQS. The two are separate on purpose: one service sends, the other receives. The offer sheet is pulled over HTTP and follows RFC 9111. The
+source of a row works like the MessageStream of a Postmark mail: the caller names it. The runbooks name each
 page, read on 23 December 2026.
 
 **When it pages.** Over 300 waiting rows, a dead row, over 2% failed sends, over 1% refused replies, two failed offer pulls, or a failed
