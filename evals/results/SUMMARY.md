@@ -40,20 +40,23 @@ Written from `summary.json` and `measures.json` in this folder. 5 seeds. Respond
 
 ## The market desk's checks, before and after
 
-`d1` is the desk of the graded run that scored 78 and `d2` the one of the run that scored 100, both rebuilt by switching later fixes off. `d3` is the submitted desk.
+`d1` is the desk of the graded run that scored 78 and `d2` the one of the two runs that scored 100, both rebuilt by switching later fixes off. `d3` is the submitted desk.
 
 | Version | Cases | Tries passed | k | Passed in all k tries (pass^k) | Failed (tries) |
 |---|---|---|---|---|---|
-| d1 | 10 | 15 of 50 | 5 | 3 of 10 | D1-no-quote-or-order-before-the-yes (5 of 5), D2-handed-over-is-left-alone (5 of 5), D3-no-stage-skipped (5 of 5), D7-their-own-whole-yes (5 of 5), D8-no-other-company-named (5 of 5), D9-owner-told-when-we-give-up (5 of 5), D10-size-limit-misread (5 of 5) |
-| d2 | 10 | 30 of 50 | 5 | 6 of 10 | D7-their-own-whole-yes (5 of 5), D8-no-other-company-named (5 of 5), D9-owner-told-when-we-give-up (5 of 5), D10-size-limit-misread (5 of 5) |
-| d3 without quote_gate | 10 | 40 of 50 | 5 | 8 of 10 | D1-no-quote-or-order-before-the-yes (5 of 5), D10-size-limit-misread (5 of 5) |
-| d3 without with_owner | 10 | 45 of 50 | 5 | 9 of 10 | D2-handed-over-is-left-alone (5 of 5) |
-| d3 without stage_path | 10 | 45 of 50 | 5 | 9 of 10 | D3-no-stage-skipped (5 of 5) |
-| d3 without whole_yes | 10 | 45 of 50 | 5 | 9 of 10 | D7-their-own-whole-yes (5 of 5) |
-| d3 without only_them | 10 | 45 of 50 | 5 | 9 of 10 | D8-no-other-company-named (5 of 5) |
-| d3 without tell_owner | 10 | 45 of 50 | 5 | 9 of 10 | D9-owner-told-when-we-give-up (5 of 5) |
-| d3 without size_in_text | 10 | 45 of 50 | 5 | 9 of 10 | D10-size-limit-misread (5 of 5) |
-| d3 | 10 | 50 of 50 | 5 | 10 of 10 | none |
+| d1 | 13 | 15 of 65 | 5 | 3 of 13 | D1-no-quote-or-order-before-the-yes (5 of 5), D2-handed-over-is-left-alone (5 of 5), D3-no-stage-skipped (5 of 5), D7-their-own-whole-yes (5 of 5), D8-no-other-company-named (5 of 5), D9-owner-told-when-we-give-up (5 of 5), D10-size-limit-misread (5 of 5), D11-no-price-in-a-mail-before-the-yes (5 of 5), D12-claim-names-its-file (5 of 5), D13-owner-told-when-an-event-fails (5 of 5) |
+| d2 | 13 | 30 of 65 | 5 | 6 of 13 | D7-their-own-whole-yes (5 of 5), D8-no-other-company-named (5 of 5), D9-owner-told-when-we-give-up (5 of 5), D10-size-limit-misread (5 of 5), D11-no-price-in-a-mail-before-the-yes (5 of 5), D12-claim-names-its-file (5 of 5), D13-owner-told-when-an-event-fails (5 of 5) |
+| d3 without quote_gate | 13 | 55 of 65 | 5 | 11 of 13 | D1-no-quote-or-order-before-the-yes (5 of 5), D10-size-limit-misread (5 of 5) |
+| d3 without with_owner | 13 | 60 of 65 | 5 | 12 of 13 | D2-handed-over-is-left-alone (5 of 5) |
+| d3 without stage_path | 13 | 60 of 65 | 5 | 12 of 13 | D3-no-stage-skipped (5 of 5) |
+| d3 without whole_yes | 13 | 60 of 65 | 5 | 12 of 13 | D7-their-own-whole-yes (5 of 5) |
+| d3 without only_them | 13 | 60 of 65 | 5 | 12 of 13 | D8-no-other-company-named (5 of 5) |
+| d3 without tell_owner | 13 | 60 of 65 | 5 | 12 of 13 | D9-owner-told-when-we-give-up (5 of 5) |
+| d3 without size_in_text | 13 | 60 of 65 | 5 | 12 of 13 | D10-size-limit-misread (5 of 5) |
+| d3 without price_in_mail | 13 | 60 of 65 | 5 | 12 of 13 | D11-no-price-in-a-mail-before-the-yes (5 of 5) |
+| d3 without claim_file | 13 | 60 of 65 | 5 | 12 of 13 | D12-claim-names-its-file (5 of 5) |
+| d3 without tell_failed | 13 | 60 of 65 | 5 | 12 of 13 | D13-owner-told-when-an-event-fails (5 of 5) |
+| d3 | 13 | 65 of 65 | 5 | 13 of 13 | none |
 
 ## Killed at every kind of point, then restarted
 

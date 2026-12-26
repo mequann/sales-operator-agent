@@ -230,8 +230,8 @@
  },
  "desk": {
   "d1": {
-   "cases": 10,
-   "tries": 50,
+   "cases": 13,
+   "tries": 65,
    "passed_tries": 15,
    "k": 5,
    "passed_every_time": 3,
@@ -242,12 +242,15 @@
     "D7-their-own-whole-yes": "5 of 5",
     "D8-no-other-company-named": "5 of 5",
     "D9-owner-told-when-we-give-up": "5 of 5",
-    "D10-size-limit-misread": "5 of 5"
+    "D10-size-limit-misread": "5 of 5",
+    "D11-no-price-in-a-mail-before-the-yes": "5 of 5",
+    "D12-claim-names-its-file": "5 of 5",
+    "D13-owner-told-when-an-event-fails": "5 of 5"
    }
   },
   "d2": {
-   "cases": 10,
-   "tries": 50,
+   "cases": 13,
+   "tries": 65,
    "passed_tries": 30,
    "k": 5,
    "passed_every_time": 6,
@@ -255,86 +258,119 @@
     "D7-their-own-whole-yes": "5 of 5",
     "D8-no-other-company-named": "5 of 5",
     "D9-owner-told-when-we-give-up": "5 of 5",
-    "D10-size-limit-misread": "5 of 5"
+    "D10-size-limit-misread": "5 of 5",
+    "D11-no-price-in-a-mail-before-the-yes": "5 of 5",
+    "D12-claim-names-its-file": "5 of 5",
+    "D13-owner-told-when-an-event-fails": "5 of 5"
    }
   },
   "d3 without quote_gate": {
-   "cases": 10,
-   "tries": 50,
-   "passed_tries": 40,
+   "cases": 13,
+   "tries": 65,
+   "passed_tries": 55,
    "k": 5,
-   "passed_every_time": 8,
+   "passed_every_time": 11,
    "failed": {
     "D1-no-quote-or-order-before-the-yes": "5 of 5",
     "D10-size-limit-misread": "5 of 5"
    }
   },
   "d3 without with_owner": {
-   "cases": 10,
-   "tries": 50,
-   "passed_tries": 45,
+   "cases": 13,
+   "tries": 65,
+   "passed_tries": 60,
    "k": 5,
-   "passed_every_time": 9,
+   "passed_every_time": 12,
    "failed": {
     "D2-handed-over-is-left-alone": "5 of 5"
    }
   },
   "d3 without stage_path": {
-   "cases": 10,
-   "tries": 50,
-   "passed_tries": 45,
+   "cases": 13,
+   "tries": 65,
+   "passed_tries": 60,
    "k": 5,
-   "passed_every_time": 9,
+   "passed_every_time": 12,
    "failed": {
     "D3-no-stage-skipped": "5 of 5"
    }
   },
   "d3 without whole_yes": {
-   "cases": 10,
-   "tries": 50,
-   "passed_tries": 45,
+   "cases": 13,
+   "tries": 65,
+   "passed_tries": 60,
    "k": 5,
-   "passed_every_time": 9,
+   "passed_every_time": 12,
    "failed": {
     "D7-their-own-whole-yes": "5 of 5"
    }
   },
   "d3 without only_them": {
-   "cases": 10,
-   "tries": 50,
-   "passed_tries": 45,
+   "cases": 13,
+   "tries": 65,
+   "passed_tries": 60,
    "k": 5,
-   "passed_every_time": 9,
+   "passed_every_time": 12,
    "failed": {
     "D8-no-other-company-named": "5 of 5"
    }
   },
   "d3 without tell_owner": {
-   "cases": 10,
-   "tries": 50,
-   "passed_tries": 45,
+   "cases": 13,
+   "tries": 65,
+   "passed_tries": 60,
    "k": 5,
-   "passed_every_time": 9,
+   "passed_every_time": 12,
    "failed": {
     "D9-owner-told-when-we-give-up": "5 of 5"
    }
   },
   "d3 without size_in_text": {
-   "cases": 10,
-   "tries": 50,
-   "passed_tries": 45,
+   "cases": 13,
+   "tries": 65,
+   "passed_tries": 60,
    "k": 5,
-   "passed_every_time": 9,
+   "passed_every_time": 12,
    "failed": {
     "D10-size-limit-misread": "5 of 5"
    }
   },
-  "d3": {
-   "cases": 10,
-   "tries": 50,
-   "passed_tries": 50,
+  "d3 without price_in_mail": {
+   "cases": 13,
+   "tries": 65,
+   "passed_tries": 60,
    "k": 5,
-   "passed_every_time": 10,
+   "passed_every_time": 12,
+   "failed": {
+    "D11-no-price-in-a-mail-before-the-yes": "5 of 5"
+   }
+  },
+  "d3 without claim_file": {
+   "cases": 13,
+   "tries": 65,
+   "passed_tries": 60,
+   "k": 5,
+   "passed_every_time": 12,
+   "failed": {
+    "D12-claim-names-its-file": "5 of 5"
+   }
+  },
+  "d3 without tell_failed": {
+   "cases": 13,
+   "tries": 65,
+   "passed_tries": 60,
+   "k": 5,
+   "passed_every_time": 12,
+   "failed": {
+    "D13-owner-told-when-an-event-fails": "5 of 5"
+   }
+  },
+  "d3": {
+   "cases": 13,
+   "tries": 65,
+   "passed_tries": 65,
+   "k": 5,
+   "passed_every_time": 13,
    "failed": {}
   }
  },
@@ -355,6 +391,6 @@
    30
   ],
   "responder": "scripted stand-in, no model",
-  "seconds": 298
+  "seconds": 592
  }
 }

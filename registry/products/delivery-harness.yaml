@@ -4,6 +4,8 @@ status: live
 owner: owner
 delivers:
   outcome: A written change request comes back as a tested, released small service, for a fixed price per accepted change.
+  # The file shows a change request released with all 8 gate checks passed. The price is our own term, not a measured fact.
+  evidence: {file: week2/RELEASES.md, quote: "| larkspur-pantry-41e8a4 | v2 | change | `273d9bda95ee` | 2026-12-19T17:44:26.657Z | 2026-03-10T13:00:00Z | 01a28f46-c643-75e4-b34d-96d341fbf522 | larkspur-change-1 | 8/8 | yes |", measured: "2026-12-20"}
   for_whom: Small software teams with a backlog of back-office changes they can describe in writing.
   fit_signs: [backlog, node, automation, back-office, api]
   not_for: [mobile, embedded, certified, game]

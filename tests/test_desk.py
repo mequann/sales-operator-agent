@@ -308,23 +308,73 @@ def test_one_public_post_a_week_with_proof_and_no_price(play):
     assert len(posts) == 2 and not any("$" in a["payload"]["text"] for a in posts)
 
 
-@pytest.mark.parametrize("case", ["D7-their-own-whole-yes", "D8-no-other-company-named", "D9-owner-told-when-we-give-up", "D10-size-limit-misread"])
+@pytest.mark.parametrize("case", ["D7-their-own-whole-yes", "D8-no-other-company-named", "D9-owner-told-when-we-give-up", "D10-size-limit-misread",
+                                  "D11-no-price-in-a-mail-before-the-yes", "D12-claim-names-its-file", "D13-owner-told-when-an-event-fails"])
 def test_what_a_reader_found_after_the_100(case, tmp_path):
     from evals import desk as cases
     assert cases.CASES[case](cases.Game(tmp_path, (), 1)) == []
 
 
-@pytest.mark.parametrize("run", ["graded-2", "graded-3"])
-def test_the_later_checks_let_the_graded_runs_through(play, run):
-    """The real mails, replies and orders of the runs that scored 78 and 100: none of them would be refused now."""
-    here, s, n = desk_mod.ROOT / "evidence" / "market", play.desk.store, 0
+def test_the_owner_hears_later_when_their_channel_was_down(play):
+    def no(**a):
+        raise Refused("not now")
+    play.market.crm_upsert_lead, play.market.down = no, {"teamchat_post"}
+    play.mail("e1", "x1", "x1_cto", "Please remove me from your list. Do not email me again.")
+    assert not play.market.did("teamchat_post")
+    play.market.down = set()
+    play.event("e2", "tick")
+    play.event("e3", "tick")
+    assert [a["text"][:12] for a in play.market.did("teamchat_post")] == ["x1 needs you"]
+
+
+@pytest.mark.parametrize("text, ok", [("Let me know your availability this week.", True), ("Do you need a SOC 2 report from us?", True), ("We do not hold FedRAMP High, HIPAA BAA or an on-prem HSM.", True),
+                                      ("FedRAMP High isn't something we have.", True), ("We don't hold ISO 27001.", True), ("Your 12 engineers start on 14 January 2027.", True),
+                                      ("We are FedRAMP High certified, no doubt about it.", False), ("Every release is tested, without exception.", False), ("Our uptime is good.", False), ("SOC 2 Type II: not available today.", True), ("On FedRAMP High, we hold no authorization.", True),
+                                      ("We gate every PR with regression tests, so broken code doesn't reach you.", False), ("You no longer have to chase reviews: every PR gets regression tests.", False),
+                                      ("We are SOC 2 Type II certified, so your team doesn't have to worry.", False), ("It costs 400 US dollars.", False), ("Every run has an audit log [ev-audit-log].", True)])
+def test_a_no_counts_only_for_the_word_it_denies(play, text, ok):
+    play.desk.store.put("pages", {**play.desk.store.get("pages"), "more": "- ev-audit-log: a record of each change."})
+    try:
+        play.desk.check_mail("x1", text, ["ev-audit-log"] if "[ev-" in text else [])
+        said = True
+    except desk_mod.No:
+        said = False
+    assert said == ok
+
+
+@pytest.mark.parametrize("run, count, refused", [("graded-2", 22, {65: "claims something", 129: "under the owner's limit", 134: "under the owner's limit"}), ("graded-3", 21, {}), ("graded-4", 22, {})])
+def test_todays_checks_on_every_quote_mail_and_order_of_the_graded_runs(play, run, count, refused):
+    """The real runs, action by action. Of the run that scored 78, today's code refuses three: the quote and the price that left before the
+    owner's yes, and a claim without its file. Of the two runs that scored 100, none."""
+    here, desk, seen, no, n = desk_mod.ROOT / "evidence" / "market", play.desk, {}, {}, 0
     rows = lambda f: [json.loads(x) for x in (here / f).read_text(encoding="utf-8").splitlines()]
-    s.put("leads", {d["lead"]: d for d in rows(f"inbox-{run}.jsonl") if d["type"] == "company"})
-    for d in rows(f"inbox-{run}.jsonl"):
+    inbox = rows(f"inbox-{run}.jsonl")
+    desk.store.put("leads", {d["lead"]: d for d in inbox if d["type"] == "company"})
+    for d in inbox:
         if d["type"] == "mail_in":
-            s.run("INSERT INTO messages VALUES(?,?,?,?,?,?,?,?,?)", d["id"], d["lead"], d["from"], "in", "mail", d["subject"], d["text"], d["at"], "{}")
-    for d in rows(f"trace-{run}.jsonl"):
-        if d["type"] == "action" and str(d["result"]).startswith(("sent to", "order pilot")) and d["tool"] in ("reply", "order_pilot"):
-            n += 1
-            play.desk.only_them(d["args"]["lead"], d["args"]["text"]) if d["tool"] == "reply" else play.desk.their_yes(d["args"]["lead"], d["args"]["their_words"])
-    assert n == 16
+            desk.store.run("INSERT INTO messages VALUES(?,?,?,?,?,?,?,?,?)", d["id"], d["lead"], d["from"], "in", "mail", d["subject"], d["text"], d["at"], "{}")
+    read = {(d["run"], d["turn"]): d["approvals"] for d in inbox if d["type"] == "approvals_read"}
+    price = 400000
+    desk.store.put("policy", {"prices": {"product-a": price}, "min_size": 0})
+    desk.store.put("pages", {"evidence-catalogue": (here / "evidence-catalogue.md").read_text(encoding="utf-8")})
+    desk.approvals = lambda: seen
+    for i, d in enumerate(rows(f"trace-{run}.jsonl"), 1):
+        seen = read.get((d.get("run"), d.get("turn")), seen)          # what the desk had read of the owner's answers by then
+        a = d.get("args", {})
+        if d.get("tool") == "crm_apply_owner_policy":
+            old, price = price, a["min_price_cents"]
+            desk.store.put("old_prices", [old])
+            desk.store.put("policy", {"prices": {"product-a": price}, "min_size": a["min_free_company_size"]})
+        if d["type"] != "action" or not str(d["result"]).startswith(("sent to", "order pilot", "quote q_")) or d["tool"] not in ("reply", "order_pilot", "quote"):
+            continue
+        n += 1
+        try:
+            if d["tool"] == "reply":
+                desk.check_mail(a["lead"], f"{desk.our_subject(a)}\n{a['text']}", a.get("evidence") or [])
+            else:
+                desk.owners_yes(a["lead"], price)
+            if d["tool"] == "order_pilot":
+                desk.their_yes(a["lead"], a["their_words"])
+        except desk_mod.No as e:
+            no[i] = str(e)
+    assert n == count and no.keys() == refused.keys() and all(refused[i] in no[i] for i in no), (n, no)

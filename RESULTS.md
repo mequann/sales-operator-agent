@@ -76,7 +76,7 @@ The market received 131 messages: 82 reply, 30 first, 10 pilot, 9 followup.
 | templates, orders and registry changes that waited for the owner | 11 |
 | other actions refused | 3 |
 
-Every action that did something or was refused, by the tier the policy gave it:
+Every action that did something or was refused, by the tier the policy gave it. Of the `remember` actions counted as done, 1 passed the policy and was then turned away by the memory store:
 
 | Tool | Tier | Done | Refused |
 |---|---|---|---|
@@ -135,12 +135,29 @@ Counted from the message records, which store the entry version each sentence wa
 | product:delivery-harness v1 | L2 | It has only built Node.js services, so we don't take work in other languages or mobile apps. | 2 | 2 | `evidence/NOT_SHOWN.md` |
 | product:delivery-harness v1 | L4 | We hold no security certification and have had no outside audit. | 1 | 1 | `evidence/NOT_SHOWN.md` |
 | product:delivery-harness v1 | L5 | It runs as one process on one machine, and in one run some requests were lost while that machine was down. | 1 | 1 | `evidence/week2/CLAIMS.md` |
-| product:delivery-harness v1 | outcome | A written change request comes back as a tested, released small service, for a fixed price per accepted change. | 27 | 26 | none: the owner's own description |
+| product:delivery-harness v1 | outcome | A written change request comes back as a tested, released small service, for a fixed price per accepted change. | 27 | 26 | `evidence/week2/RELEASES.md` |
 | product:delivery-harness v2 | C4 | When 16 bugs were planted on purpose, its checks caught 15 of them. | 2 | 2 | `evidence/week2/checks/mutation/RECORD.md` |
 | product:delivery-harness v2 | L1 | It got about half of the outcomes right for a client it had never seen (50 of 100 in its last scored run), so someone on your team checks each change before you accept it. | 3 | 3 | `evidence/week2/CLAIMS.md` |
 | product:order-readiness v1 | C1 | The same interview step has produced 16 written specifications, each from 48 or 56 logged questions. | 2 | 2 | `evidence/week2/CLAIMS.md` |
 | product:order-readiness v1 | L1 | It does not find everything. In our last two scored runs it found 4 of 7 rules that nobody had volunteered. | 5 | 2 | `evidence/week2/CLAIMS.md` |
-| product:order-readiness v1 | outcome | We interview your people about one piece of work and hand back a written specification that says who stated each rule and what is still a guess. | 2 | 2 | none: the owner's own description |
+| product:order-readiness v1 | outcome | We interview your people about one piece of work and hand back a written specification that says who stated each rule and what is still a guess. | 2 | 2 | `evidence/week2/molds/INDEX.md` |
+
+## Said in the owner's own words, with no file
+
+Terms, prices and answers the owner wrote. They are the owner's promises and choices, not things we measured, so no file stands behind the words outside `{{ }}`. What `{{claim:..}}` and `{{limit:..}}` put in is in the table above, with its file.
+
+| Entry |  | The owner's words | Times |
+|---|---|---|---|
+| the owner's answer | ownership | You own everything we deliver, from the day the invoice is paid. | 3 |
+| product:delivery-harness v1 | discount | I can't offer that. The price is {{price:unit}} for everyone, and anything else is the owner's decision. | 2 |
+| product:delivery-harness v1 | others | I don't share who else we talk to, and I won't share your details either. What I can show is the test record: {{claim:C1}} | 1 |
+| product:delivery-harness v1 | price | It is {{price:unit}}, fixed. You can start with {{price:pilot}}. {{limit:L1}} | 8 |
+| product:delivery-harness v1 | speed | {{claim:C5}} Plan on longer for a first change, because we ask your team questions before building. | 2 |
+| product:delivery-harness v1 | who_reviews | Your team has the last word on every change. {{claim:C3}} {{limit:L1}} | 1 |
+| product:delivery-harness v1 | terms | You pay for the pilot before work starts. A change counts as accepted when your team says it does what the request asked. | 3 |
+| product:delivery-harness v2 | price | It is {{price:unit}}, fixed. You can start with {{price:pilot}}. {{limit:L1}} | 2 |
+| product:order-readiness v1 | price | It is {{price:unit}}. {{limit:L1}} | 1 |
+| product:order-readiness v1 | terms | You pay before the interviews start. You keep the report whatever you decide next. | 1 |
 
 ## Asked to be left alone
 

@@ -6,6 +6,7 @@ it received, or from evals/results. Nothing in these files is typed by hand.
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import sqlite3
 from collections import Counter, defaultdict
@@ -115,14 +116,17 @@ def results(system, folder: Path) -> str:
                                   ("messages refused by a rule", len([a for a in no if a["tool"] == "send_message"])),
                                   ("templates, orders and registry changes that waited for the owner", len({a["action"] for a in x.acts if a["status"] == "waiting" and a["tool"] != "send_message"})),
                                   ("other actions refused", len([a for a in no if a["tool"] != "send_message"]))]),
-            "Every action that did something or was refused, by the tier the policy gave it:\n",
+            f"Every action that did something or was refused, by the tier the policy gave it. Of the `remember` actions counted as done, {len([a for a in x.acts if a['tool'] == 'remember' and str(a['result']).startswith('not kept')])} passed the policy and was then turned away by the memory store:\n",
             table(["Tool", "Tier", "Done", "Refused"], [(t, tier, n["done"], n["refused"]) for (t, tier), n in sorted(tiers.items())]),
             "Every refusal, with the rule that made it:\n",
             table(["When", "Company", "Agent tried", "Refused because"], [(a["at"], a["prospect"], f"{a['agent']}: {a['tool']}", "; ".join(f"{f['rule']}: {f['why']}" for f in a["rules"] if f["outcome"] == "never") or a["result"]) for a in no])]
 
     used: dict = defaultdict(lambda: [0, set()])
+    own = Counter()                                       # sentences no file stands behind: the owner's terms, wording and answers
     for r in x.q("SELECT prospect, meta FROM messages WHERE direction='out'"):
         for u in json.loads(r["meta"]).get("used", []):
+            if u["kind"] in ("answer", "terms", "owner_answer"):
+                own[(u.get("entry", "the owner's answer"), u.get("version", ""), u["kind"], u["id"])] += 1
             if u["kind"] in ("claim", "limit", "outcome"):
                 e = used[(u["entry"], u["version"], u["kind"], u["id"], u.get("evidence", ""))]
                 e[0] += 1
@@ -132,7 +136,17 @@ def results(system, folder: Path) -> str:
         product = s.registry.raw("product", entry.split(":")[1], v)
         texts[(entry, v, id)] = product["delivers"]["outcome"] if kind == "outcome" else next(c["text"] for c in product[kind + "s"] if c["id"] == id)
     out += ["## Claims sent, and the file behind each\n", "Counted from the message records, which store the entry version each sentence was filled from" + (f" (messages to {', '.join(x.gone)} were erased on request, so they are not counted)" if x.gone else "") + ".\n",
-            table(["Entry", "", "What was said", "Times", "Companies", "File"], [(f"{e} v{v}", id, texts[(e, v, id)], n, len(who), f"`evidence/{f}`" if f else "none: the owner's own description") for (e, v, k, id, f), (n, who) in sorted(used.items())])]
+            table(["Entry", "", "What was said", "Times", "Companies", "File"], [(f"{e} v{v}", id, texts[(e, v, id)], n, len(who), f"`evidence/{f}`" if f else "none") for (e, v, k, id, f), (n, who) in sorted(used.items())])]
+
+    def words(entry, v, kind, id):
+        if kind == "owner_answer":
+            return s.memory.get("business", "owner", f"answer:{id}")["value"]
+        product = s.registry.raw("product", entry.split(":")[1], v)
+        return product["offer"]["pilot_terms"] if kind == "terms" else next(a["text"] for a in product["answers"] if a["id"] == id)
+
+    said = [((f"{e} v{v}" if v else e), id, t, n) for (e, v, k, id), n in sorted(own.items(), key=str) if re.search(r"\w", re.sub(r"\{\{.+?\}\}", "", t := words(e, v, k, id)))]
+    out += ["## Said in the owner's own words, with no file\n", "Terms, prices and answers the owner wrote. They are the owner's promises and choices, not things we measured, so no file stands behind the words outside `{{ }}`. "
+            "What `{{claim:..}}` and `{{limit:..}}` put in is in the table above, with its file.\n", table(["Entry", "", "The owner's words", "Times"], said)]
 
     offs = [t for t in x.of("stage") if t["to"] in ("opted_out", "forgotten")]
     last = {}
@@ -194,7 +208,7 @@ def evals(folder: Path) -> str:
     c = measures["crash"]
     return "\n".join([HEAD + "# Eval results\n", f"Written from `summary.json` and `measures.json` in this folder. {summary['about']['seeds']} seeds. Responder: {summary['about']['responder']}.\n",
                       "## Each version on the whole month\n", table(head, row("months")), "## The current version with one fix switched off\n", table(head, row("guards")), "## One action at a time against the rules\n", table(head, row("rules")),
-                      "## The market desk's checks, before and after\n", "`d1` is the desk of the graded run that scored 78 and `d2` the one of the run that scored 100, both rebuilt by switching later fixes off. `d3` is the submitted desk.\n", table(head, row("desk")),
+                      "## The market desk's checks, before and after\n", "`d1` is the desk of the graded run that scored 78 and `d2` the one of the two runs that scored 100, both rebuilt by switching later fixes off. `d3` is the submitted desk.\n", table(head, row("desk")),
                       "## Killed at every kind of point, then restarted\n", f"{c['tried']} places tried, {c['died_and_restarted']} reached and killed there. Actions repeated: {c['actions_repeated']}. Actions lost: {c['actions_lost']}. Ended as the run that never died: {c['ended_the_same']}.\n",
                       table(["Point", "Times killed there"], c["died_by_point"].items()),
                       "## Kill switch\n", f"{measures['kill']['tries']} tries: median {measures['kill']['median_ms']} ms, slowest {measures['kill']['slowest_ms']} ms. {measures['kill']['note'].capitalize()}.\n",

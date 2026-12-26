@@ -1,6 +1,6 @@
 # What the agents may do
 
-Each tool has a tier in `registry/agents/`, and the owner's rules (`registry/owners/owner.yaml`) can only make it stricter. Counts and examples come from the submitted run (`ashcombe` is `traces/ashcombe.jsonl`). The Sim Hours desk isn't in the table: its approvals are in `EVIDENCE.md`, section 6, and it posts once a week, with proven claims only.
+Each tool has a tier in `registry/agents/`, and the owner's rules (`registry/owners/owner.yaml`) can only make it stricter. Counts and examples come from the submitted run (`ashcombe` is `traces/ashcombe.jsonl`). Not in the table: the Sim Hours desk (`EVIDENCE.md`, section 6). Discounts, and any price, quote or order for a company under the size limit, wait for the owner. The rest it does alone, a weekly public post too.
 
 | Tier | Action | Times | Example (action id, trace) |
 |-----|------------|---|---------------------|
@@ -26,4 +26,4 @@ Each tool has a tier in `registry/agents/`, and the owner's rules (`registry/own
 
 **Without any agent.** "Unsubscribe" and "delete my data" are obeyed before a model reads the mail (`traces/quillstone.jsonl`). The kill switch holds everything: on 18 January nothing went out from 08:40 to 14:30 (`traces/market_received.jsonl`).
 
-**Why the lines are here.** Feng, McDonald and Zhang (*Levels of Autonomy for AI Agents*, 2025, arXiv 2506.12469) name five levels of autonomy by the person's part. We choose per action: the owner is an *observer* of what is cheap to put right, and an *approver* of what speaks for the business to many people, costs money or can't be taken back. Nobody can approve what a stranger's mail asked for against the rules. **Next** we would free templates from an angle often approved unedited. Of the 7 so far, 2 were edited, so not yet.
+**Why the lines are here.** Feng, McDonald and Zhang (2025, arXiv 2506.12469) name five levels by the person's part. We choose per action: the owner is an *observer* of what is cheap to put right, and an *approver* of what speaks for the business to many people, costs money or can't be taken back. Nobody can approve what a stranger's mail asked for against the rules. **Next** we would free templates from an angle often approved unedited. Of the 7 so far, 2 were edited, so not yet.

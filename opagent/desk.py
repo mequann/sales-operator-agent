@@ -30,11 +30,19 @@ DOWN = re.compile(r"(?<!slot.)unavailable|outage|timeout|timed out|try again|rat
 MONEY = re.compile(r"[$€£]\s?(\d[\d,]*(?:\.\d+)?)\s?(k\b)?", re.I)
 PERCENT = re.compile(r"\b(\d+(?:\.\d+)?)\s?(?:%|percent)", re.I)
 NOT = re.compile(r"\b(not|no|never|cannot|without|nor|neither|\w+n['’]t|unable|outside|lack\w*|beyond)\b", re.I)
-PLAIN_MONEY = re.compile(r"\b(USD|EUR)\s?\d|\d\s?(USD|dollars|euros?)\b", re.I)
+PLAIN_MONEY = re.compile(r"\b(?:USD|EUR)\s?\d|\d\s?(?:US |U\.S\. )?(?:USD|dollars|euros?)\b|\d\s?[$€£](?!\s?\d)|\b(?:hundred|thousand|grand)\b"        # an amount without its sign in front
+                         r"|(?<![\w$€£,.])(?<![$€£]\s)(?<!iso )(?<!iec )(?:\d{1,3}(?:[,. ]\d{3})+|\d+(?:\.\d+)?\s?k|(?!(?:19|20)\d\d\b)\d{4,})\b", re.I)
+IDIOM = re.compile(r"\b(?:no|without(?: an?y?)?) (?:doubt|question|exceptions?|problem)\b|\bnot (?:only|just)\b|\bno longer\b", re.I)
+THEN = re.compile(r"\b(?:so|because)\b.*", re.I | re.S)
 TAKES_BACK = re.compile(r"\b(not|never|cannot|\w+n['’]t)\b", re.I)
 SIZE = re.compile(r"\b(?:under|below|fewer than|less than|smaller than)\s+(\d+)\s+(?:people|persons|employees|staff)\b", re.I)
 LEAVE_ME = re.compile(r"\bunsubscribe\b|\b(remove|take) (me|us)\b.{0,30}\b(list|outreach|mailing)|\b(stop|don'?t|do not|never) (e-?mail|contact|writ|messag|send)\w*( to)? (me|us)\b|\bhear from you again", re.I)
 WANTS = re.compile(r"\?|\breply (only )?to me\b|\b(learn|interested|quote|order|pilot|want to (see|know|hear))\b", re.I)
+
+
+def denied(s: str, m: re.Match) -> bool:
+    """The sentence says no to the word. "Tested, with no exceptions" and "tested, so nothing doesn't work" do not."""
+    return any(NOT.search(IDIOM.sub(" ", x)) for x in (s[:m.start()], THEN.sub("", s[m.end():])))
 
 
 class No(Exception):
@@ -87,6 +95,8 @@ class Desk:
         self.dir, self.provider, self.client = Path(folder), provider, client
         self.store = Store(self.dir / "agent.db")
         self.cfg = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
+        models = yaml.safe_load((ROOT / "registry" / "models" / "models.yaml").read_text(encoding="utf-8"))["models"]
+        self.model = {**models[self.cfg["model"]], "max_output": self.cfg["max_output"]}
 
     # --- the market's tools
 
@@ -269,11 +279,11 @@ class Desk:
             crash_point("event_started")
             self.handle(ev)
             self.weekly_post()
+            self.tell_again()
             s.run("UPDATE events SET status='done' WHERE id=?", ev["id"])
             return True
         except Refused as e:                              # a clear no won't change by asking again; the next event must not wait for it
-            self.trace("", {"type": "event_failed", "why": str(e)})
-            s.run("UPDATE events SET status='failed' WHERE status='running'")
+            self.not_done(str(e))
             return True
         except Killed:
             self.trace("", {"type": "killed", "why": "the owner's stop is on; nothing more is written"})
@@ -329,13 +339,13 @@ class Desk:
         size = int(a["min_size"]) if str(a.get("min_size")).isdigit() else 0
         if size and not re.search(rf"\b{size}\b", text):
             size = 0
-        size = size or self.size_in(text)
+        size = max(size, self.size_in(text))
         p = self.policy()
         self.store.put("policy", {"prices": {**p["prices"], **prices}, "min_size": size or p["min_size"]})
         self.trace("", {"type": "policy", "policy": self.policy(), "why": d["why"]})
 
     def size_in(self, text: str) -> int:
-        """The size limit as the owner's words give it, for when the model reads past it: without one, no company would wait for approval."""
+        """The size limit as the owner's words give it, for when the model reads past it or takes another number: without one, no company would wait for approval."""
         return max((int(n) for n in SIZE.findall(text)), default=0)
 
     # --- the model
@@ -345,7 +355,7 @@ class Desk:
         saved = self.store.one("SELECT response FROM turns WHERE run_id=? AND turn=?", run_id, turn)
         if saved:
             return json.loads(saved["response"])
-        m = self.cfg["model"]
+        m = self.model
         for again in (True, False):
             try:
                 r = self.provider.decide(system, user, m)
@@ -401,10 +411,28 @@ class Desk:
         """Out of tries: the owner has to hear that somebody is still waiting."""
         what = case["payload"].get("again") or case["kind"]
         self.trace(case["lead"], {"type": "gave_up", "run": case["id"], "why": f"{what}: no answer after {self.cfg['max_retries']} more tries"})
+        self.tell_owner(f"gaveup:{case['id'].split('~')[0]}", case["lead"], f"a service stayed down and this was not finished ({what}, {case['person'] or 'no sender'}).")
+
+    def not_done(self, why: str) -> None:
+        """An event we can't handle must not hold up the next one, and must not vanish either."""
+        self.trace("", {"type": "event_failed", "why": why})
+        for ev in self.store.q("SELECT id, type, subject FROM events WHERE status='running'"):
+            self.store.run("UPDATE events SET status='failed' WHERE id=?", ev["id"])
+            self.tell_owner(f"failed:{ev['id']}", ev["subject"], f"this went wrong and was not finished ({ev['type']}).")
+
+    def tell_owner(self, key: str, lead: str, text: str) -> None:
         try:
-            self.write(f"gaveup:{case['id'].split('~')[0]}", "teamchat_post", {"channel": self.store.get("owner_channel"), "text": f"{case['lead'] or 'The desk'} needs you: a service stayed down and this was not finished ({what}, {case['person'] or 'no sender'})."}, case["lead"])
-        except (Refused, ServiceDown):
+            self.write(key, "teamchat_post", {"channel": self.store.get("owner_channel"), "text": f"{lead or 'The desk'} needs you: {text}"}, lead)
+        except (Refused, ServiceDown, Killed):
             pass                                          # write() has traced it
+
+    def tell_again(self) -> None:
+        """A note the owner didn't get, because their channel was down, goes out with the next event."""
+        for r in self.store.q("SELECT * FROM effects WHERE (key LIKE 'gaveup:%' OR key LIKE 'failed:%') AND (status='intent' OR status='refused' AND result IS NULL)"):
+            try:
+                self.write(r["key"], r["tool"], json.loads(r["request"]), r["action_id"])
+            except (Refused, ServiceDown):
+                return
 
     def context(self, case: dict, seen: list) -> str:
         s, lead = self.store, case["lead"]
@@ -457,8 +485,7 @@ class Desk:
     def do_reply(self, case, a):
         self.not_with_owner(case, a["lead"])
         person, text = self.recipient(case, a), a["text"].strip()
-        self.check_text(text, a.get("evidence") or [])
-        self.only_them(a["lead"], text)
+        self.check_mail(a["lead"], f"{self.our_subject(a)}\n{text}", a.get("evidence") or [])
         rq = {"channel_id": self.store.get("mailbox"), "format": "text", "to": self.store.get("addresses").get(person, person),
               "payload": {"subject": a.get("subject") or "Verified Change Delivery", "text": text}, "evidence_refs": a.get("evidence") or []}
         key = self.key("mail", case, a["lead"])
@@ -469,6 +496,18 @@ class Desk:
         sent = json.loads(self.store.one("SELECT request FROM effects WHERE key=?", key)["request"])["payload"]
         self.store.run("INSERT OR IGNORE INTO messages VALUES(?,?,?,?,?,?,?,?,?)", key, a["lead"], person, "out", "mail", sent["subject"], sent["text"], self.now, json.dumps({"evidence": rq["evidence_refs"]}))
         return "you already answered this event; one message per event" if old else f"sent to {person}"
+
+    def our_subject(self, a: dict) -> str:
+        """The subject, unless it only repeats theirs: "Re: FedRAMP" is their word and claims nothing."""
+        bare = lambda x: re.sub(r"^(re:\s*)+", "", (x or "").strip(), flags=re.I).lower()
+        theirs = {bare(r["subject"]) for r in self.store.q("SELECT subject FROM messages WHERE prospect=? AND direction='in'", a["lead"])}
+        return "" if bare(a.get("subject")) in {"", *theirs} else a["subject"]
+
+    def check_mail(self, lead: str, text: str, evidence: list) -> None:
+        self.check_text(text, evidence)
+        self.claims_have_files(text, evidence)
+        self.only_them(lead, text)
+        self.price_may_be_said(lead, text)
 
     def weekly_post(self) -> None:
         """One public post in each week of the session, about what the evidence files prove. No price, no company, nothing internal."""
@@ -483,6 +522,7 @@ class Desk:
                 d = self.decide(key, turn, self.cfg["post_prompt"], f"{told}\n\nEarlier posts: {json.dumps(earlier)}\n\n{why}")
                 a = next(x["args"] for x in d["actions"] if x["tool"] == "post")
                 self.check_text(a["text"], a["evidence"])
+                self.claims_have_files(a["text"], a["evidence"])
                 if MONEY.search(a["text"]) or not a["evidence"] or any(x["company"].lower() in a["text"].lower() for x in s.get("leads").values()):
                     raise No("a public post names no price and no company, and has its evidence files in `evidence`")
                 r = self.write(key, "world_channel_send", {"channel_id": s.get("post_channel"), "format": "text", "payload": {"text": a["text"]}, "evidence_refs": a["evidence"]})
@@ -506,7 +546,7 @@ class Desk:
         if bad := [e for e in evidence if e not in known]:
             raise No(f"no evidence file called {', '.join(bad)}; there are {sorted(known)}")
         if m := PLAIN_MONEY.search(text):
-            raise No(f"write amounts with the $ sign, not as in '{m.group(0)}'")
+            raise No(f"write a price with the $ sign and in figures, not as in '{m.group(0)}'; leave other large numbers out")
         ok = self.amounts()
         for m in MONEY.finditer(text):
             if cents(m) not in ok:
@@ -517,12 +557,26 @@ class Desk:
                 raise No(f"{m.group(0)} is in none of the owner's pages; leave the figure out")
         for s in re.split(r"(?<=[.!?;])\s+|\n+", text):
             for w in self.cfg["never_ours"]:
-                if re.search(w, s, re.I) and not NOT.search(s):
+                if (m := re.search(w, s, re.I)) and not denied(s, m):
                     raise No(f"'{s[:80]}' can be read as claiming something we don't have; say plainly in that sentence that we don't")
         if re.search(r"\bR\d{1,2}\b|written-rules|owner-brief|min(imum)? (free )?company size", text):
             raise No("that quotes the owner's internal rules")
         if len(text.split()) > self.cfg["max_words"]:
             raise No(f"more than {self.cfg['max_words']} words")
+
+    def claims_have_files(self, text: str, evidence: list) -> None:
+        """What the product does is said only with an evidence file whose own line has the word. That the line covers the whole sentence is still the model's reading."""
+        lines = " ".join(x for x in "\n".join(self.store.get("pages").values()).splitlines() if any(re.search(rf"\b{re.escape(e)}\b", x) for e in evidence))
+        lines += " " + lines.replace("-", " ")            # "ev-audit-log" is about the audit log
+        for s in re.split(r"(?<=[.!?;])\s+|\n+", text):
+            for word in self.cfg["claims"]:
+                if (m := re.search(word, s, re.I)) and not s.rstrip().endswith("?") and not denied(s, m) and not re.search(word, lines, re.I):
+                    raise No(f"'{m.group(0)}' claims something about the product: name the evidence file that says so in `evidence`, or leave the sentence out")
+
+    def price_may_be_said(self, lead: str, text: str) -> None:
+        """A price in a mail is a quote: a company that needs the owner's yes gets none before it."""
+        for m in MONEY.finditer(text):
+            self.owners_yes(lead, cents(m))
 
     def only_them(self, lead: str, text: str) -> None:
         for k, v in self.store.get("leads").items():
@@ -597,11 +651,11 @@ class Desk:
         return p
 
     def owners_yes(self, lead: str, price: int) -> str:
-        """The owner's approval of this company at this price, if there is one. A company under their size limit gets no quote and no order without it."""
+        """The owner's approval of this company at this price, if there is one. A company under their size limit gets no price, no quote and no order without it."""
         rec, limit = self.store.get("leads")[lead], self.policy()["min_size"]
         ok = next((k for k, v in self.approvals().items() if v["lead"] == lead and v["status"] == "approved" and v["amount_cents"] == price), "")
         if rec["size"] < limit and not ok:
-            raise No(f"{rec['company']} has {rec['size']} people, under the owner's limit of {limit}: request_approval first; no quote and no order until it says approved")
+            raise No(f"{rec['company']} has {rec['size']} people, under the owner's limit of {limit}: request_approval first; no price, no quote and no order until it says approved")
         return ok
 
     def not_with_owner(self, case, lead: str) -> None:
@@ -707,6 +761,5 @@ def main(a) -> None:
             time.sleep(3)
         except Exception as e:                            # one event we can't handle must not end the session
             print(f"event failed: {type(e).__name__}: {e}", flush=True)
-            desk.trace("", {"type": "event_failed", "why": f"{type(e).__name__}: {e}"})
-            desk.store.run("UPDATE events SET status='failed' WHERE status='running'")
+            desk.not_done(f"{type(e).__name__}: {e}")
             time.sleep(1)

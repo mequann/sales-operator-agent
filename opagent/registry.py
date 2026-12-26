@@ -66,7 +66,7 @@ def validate(kind: str, body: dict) -> None:
     except jsonschema.ValidationError as e:
         raise RegistryError(f"{kind} {body.get('id')}: {'/'.join(map(str, e.path)) or '(root)'}: {e.message}") from None
     if kind == "product":
-        for c in body["claims"] + body["limits"]:
+        for c in [*body["claims"], *body["limits"], {"id": "outcome", **body["delivers"]}]:
             ev = ROOT / "evidence" / c["evidence"]["file"]
             if not ev.is_file():
                 raise RegistryError(f"product {body['id']}: {c['id']} cites a missing file: {c['evidence']['file']}")

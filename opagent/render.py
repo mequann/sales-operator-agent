@@ -63,7 +63,7 @@ def render(raw: str, *, registry, memory, product_id: str | None, person: dict |
         elif product and kind == "product":
             found = product["name"]
         elif product and kind == "outcome":
-            found = product["delivers"]["outcome"]
+            found, evidence = product["delivers"]["outcome"], product["delivers"]["evidence"]["file"]
         if not found:
             out.errors.append(f"nothing approved to put in {m.group(0)}")
             return m.group(0)

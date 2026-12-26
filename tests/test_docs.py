@@ -39,7 +39,8 @@ def test_failures_desk_and_rule_figures_are_the_results():
     s, text = json.loads(read("evals/results/summary.json")), read("FAILURES.md")
     for name, v in s["rules"].items():
         assert re.search(rf"\| {name} \|.+\| {v['passed_tries']} of {v['tries']} \|\n", text), name
-    late = {"D7-their-own-whole-yes": "whole_yes", "D8-no-other-company-named": "only_them", "D9-owner-told-when-we-give-up": "tell_owner", "D10-size-limit-misread": "size_in_text"}
+    late = {"D7-their-own-whole-yes": "whole_yes", "D8-no-other-company-named": "only_them", "D9-owner-told-when-we-give-up": "tell_owner", "D10-size-limit-misread": "size_in_text",
+            "D11-no-price-in-a-mail-before-the-yes": "price_in_mail", "D12-claim-names-its-file": "claim_file", "D13-owner-told-when-an-event-fails": "tell_failed"}
     fixes = {"D1-no-quote-or-order-before-the-yes": "quote_gate", "D2-handed-over-is-left-alone": "with_owner", "D3-no-stage-skipped": "stage_path", **late}
     assert [s["desk"][d]["failed"] for d in ("d1", "d2", "d3")] == [{c: "5 of 5" for c in x} for x in (fixes, late, {})]
     for case, fix in fixes.items():

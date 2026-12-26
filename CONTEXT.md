@@ -1,6 +1,6 @@
 # Context and memory
 
-This page describes the six agents. The Sim Hours desk gets one fixed list of blocks (`Desk.context` in `opagent/desk.py`): the owner's pages and answers, prices in force, mail in full, what was done, approvals, and the event with outside text marked as untrusted. When the event is about one company, only that company's mail and record are in it. On a tick, an owner's change or an owner's note, **every company's are**, because the desk has to look for open work. Then code holds it: a mail goes only to the last person who wrote at that company, and one that names another company is refused. It has no size budgets.
+This page describes the six agents. The Sim Hours desk gets one fixed list of blocks (`Desk.context` in `opagent/desk.py`): the owner's pages and answers, prices in force, mail in full, what was done, approvals, and the event with outside text marked as untrusted. When the event is about one company, only that company's mail and record are in it. On a tick, an owner's change or an owner's note, **every company's are**, because the desk has to look for open work. Then code holds it: a mail goes only to the last person who wrote at that company, and one that names another company is refused. It has no size budgets. In the graded runs that scored 100 a step took 5,800 tokens in the middle and 12,951 at most.
 
 Every step of an agent starts from nothing. What it sees is a list of blocks, set in the agent's registry entry. Each block has one source, a form and a size budget, and nothing enters by another way. `opagent/context.py` builds them, and the trace of a step names each block, its size and a hash of its text (`traces/blocks.jsonl` holds the text).
 
@@ -40,6 +40,8 @@ One fact has one home. Everything else reads it when it needs it.
 | What we promised, forecasts, plan | work memory | `conversation`, `lead`, `coach` |
 | Answers from the owner and their people, lessons | business memory | the owner's own words only, and `coach` from the owner's edits |
 | What went out, and under which key | `effects` table | the executor |
+| Who must never be written to | `suppression` table, as hashed addresses | the executor, on an opt-out |
+| Model names and list prices | `registry/models/models.yaml`, for the desk too | the owner |
 
 A price never sits in a prompt or in memory. An agent writes `{{price:unit}}`, and the text is filled from the live entry when the message leaves. If it types an amount itself, rule R03 refuses the message. The desk is the exception: it sees the prices in force and types them, and code refuses any amount that isn't one of them.
 

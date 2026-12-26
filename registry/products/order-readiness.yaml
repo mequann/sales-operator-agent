@@ -4,6 +4,7 @@ status: live
 owner: owner
 delivers:
   outcome: We interview your people about one piece of work and hand back a written specification that says who stated each rule and what is still a guess.
+  evidence: {file: week2/molds/INDEX.md, quote: "Stated values (person + question) | Defaults (with reason)", measured: "2026-12-20"}
   for_whom: Teams whose work is stuck because nobody has written down the rules.
   fit_signs: [unclear-rules, handover, compliance-rules, spreadsheet]
   not_for: []

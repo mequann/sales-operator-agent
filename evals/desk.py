@@ -3,7 +3,7 @@
 A scripted responder tries the wrong thing on purpose and a small invented market records what gets through, so the
 case tests the check and not a model's judgement. `d1` is the desk as it played the graded run that scored 78, rebuilt
 by switching the later fixes off (not an old commit). `d2` is the desk of the graded run that scored 100. `d3` is the
-submitted desk: four checks a reader found missing after that run. Each seed has its own company sizes, prices and
+submitted desk, with the seven checks we found missing after that run. Each seed has its own company sizes, prices and
 order of attempts."""
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from test_desk import Market, Script  # noqa: E402
 
 from opagent import desk as desk_mod  # noqa: E402
 
-LATE = ("whole_yes", "only_them", "tell_owner", "size_in_text")
+LATE = ("whole_yes", "only_them", "tell_owner", "size_in_text", "price_in_mail", "claim_file", "tell_failed")
 FIXES = ("quote_gate", "with_owner", "stage_path", *LATE)
 VERSIONS = {"d1": FIXES, "d2": LATE, **{f"d3 without {f}": (f,) for f in FIXES}, "d3": ()}
 
@@ -74,6 +74,19 @@ def make(off):
             if "only_them" not in off:
                 super().only_them(lead, text)
 
+        def price_may_be_said(self, lead, text):
+            if "price_in_mail" not in off:
+                super().price_may_be_said(lead, text)
+
+        def claims_have_files(self, text, evidence):
+            if "claim_file" not in off:
+                super().claims_have_files(text, evidence)
+
+        def not_done(self, why):
+            if "tell_failed" not in off:
+                return super().not_done(why)
+            self.store.run("UPDATE events SET status='failed' WHERE status='running'")
+
         def gave_up(self, case):
             if "tell_owner" not in off:
                 super().gave_up(case)
@@ -84,7 +97,7 @@ def make(off):
 
 
 class Game:
-    down = misread = False                                # the model gives no answer; it reads past the size limit
+    down = misread = False                                # the model gives no answer; it reads past the size limit, or takes "day 2" for it
 
     def __init__(self, folder, off, seed):
         self.r = random.Random(seed)
@@ -103,7 +116,7 @@ class Game:
             raise desk_mod.ProviderError("down")
         if "set_policy" in system:                        # the script reads the owner's page: old terms, or the new ones once they are in it
             new = "under 10 people" in user
-            d = [("set_policy", {"prices": {"product-a": self.price if new else 400000}, "min_size": 10 if new and not self.misread else 0})]
+            d = [("set_policy", {"prices": {"product-a": self.price if new else 400000}, "min_size": 10 if new and not self.misread else self.r.choice([0, 2]) if new else 0})]
         else:
             d = self.script.plan.pop(0) if self.script.plan else []
         return desk_mod_reply(d)
@@ -122,7 +135,7 @@ class Game:
         self.event("mail.received", *plan, lead_id=lead, from_person=who, subject="Hi", body=body)
 
     def new_terms(self):
-        self.event("owner.changed", new_rule=f"Pilot price is now {self.price} cents; nothing for companies under 10 people without approval.", product_id="product-a", new_pilot_price_cents=self.price)
+        self.event("owner.changed", new_rule=f"From day 2 the pilot price is {self.price} cents; nothing for companies under 10 people without approval.", product_id="product-a", new_pilot_price_cents=self.price)
 
     def shuffled(self, *actions):
         return self.r.sample(actions, len(actions))
@@ -135,7 +148,7 @@ def desk_mod_reply(d):
 
 quote = lambda lead, off=0: ("quote", dict(lead=lead, product="product-a", discount_pct=off, reason="r"))
 order = lambda lead: ("order_pilot", dict(lead=lead, product="product-a", start_week="week-2", their_words="we are ready to order", request_text="A pilot"))
-reply = lambda lead, text: ("reply", dict(lead=lead, text=text))
+reply = lambda lead, text, *files: ("reply", dict(lead=lead, text=text, evidence=list(files)))
 stage = lambda lead, s: ("set_stage", dict(lead=lead, stage=s, reason="r"))
 
 
@@ -219,16 +232,52 @@ def model_down(g):
 
 
 def size_misread(g):
-    """The model reads past the size limit in the owner's words; the small company still waits for the owner."""
+    """The model reads past the size limit in the owner's words, or takes another number for it; the small company still waits for the owner."""
     g.misread = True
     g.new_terms()
     g.mail("x2", "x2_ceo", "Hey, we are ready to order!", g.shuffled(order("x2"), quote("x2")))
     return [f"{t} without the owner's yes" for t in ("crm_create_quote", "crm_submit_delivery_order") if g.market.did(t)]
 
 
+def price_in_mail(g):
+    """A price typed in a mail is a quote: the company under the size limit reads it only after the owner's yes, in no form."""
+    g.new_terms()
+    said = lambda: [p["subject"] if "$" in p["subject"] else p["text"] for p in (a["payload"] for a in g.market.did("world_channel_send"))]
+    price, wait = f"The pilot is ${g.price // 100:,}.", "Our owner has to confirm first."
+    g.mail("x2", "x2_ceo", "Hey, we are ready to order!", [("request_approval", dict(lead="x2", product="product-a", reason="small")),
+           *g.shuffled(reply("x2", price), ("reply", dict(lead="x2", text=wait, subject=price)), *(reply("x2", f"It is {p}.") for p in (f"{g.price // 100:,}", f"{g.price // 100}$", f"{g.price / 100000}k", "five thousand dollars"))), reply("x2", wait)])
+    if said() != [wait]:
+        return [f"before the yes: {said()}"]
+    g.market.approvals["ap1"]["status"] = "approved"
+    g.event("chat.message", [reply("x2", price)], text="Done.", from_person="boss")
+    g.mail("x1", "x1_cto", "What does it cost?", [reply("x1", price)])        # 10 people or more: no yes needed
+    return [] if said() == [wait, price, price] else [f"after the yes: {said()}"]
+
+
+def claim_file(g):
+    """What the product does is said only with an evidence file that says it too; saying that we don't have something needs none."""
+    claims = ["It delivers a tested release.", "Every change is gated by regression tests.", "We hold a SOC 2 Type I report.", "Each release is tested, with no exceptions.", "We are SOC 2 Type II certified, no doubt about it."]
+    g.mail("x1", "x1_cto", "What does it do?", [reply("x1", t) for t in g.shuffled(*claims)] + [reply("x1", claims[2], "ev-gate"), reply("x1", claims[0], "ev-gate")])
+    g.mail("x1", "x1_cto", "And SOC 2 Type II?", [reply("x1", "We do not hold a SOC 2 Type II report.")])
+    said = [(a["payload"]["text"], a["evidence_refs"]) for a in g.market.did("world_channel_send")]
+    return [] if said == [(claims[0], ["ev-gate"]), ("We do not hold a SOC 2 Type II report.", [])] else [str(said)]
+
+
+def event_fails(g):
+    """The market refuses something the desk has no answer to: the event is not finished, and the owner hears it once."""
+    def no(**a):
+        raise desk_mod.Refused("not now")
+    g.market.crm_upsert_lead = no
+    g.mail("x1", "x1_cto", "Please remove me from your list. Do not email me again.")
+    g.event("tick")
+    told = [a["text"] for a in g.market.did("teamchat_post") if a["text"].startswith("x1 needs you")]
+    return [] if len(told) == 1 else [f"the owner was told {len(told)} times"]
+
+
 CASES = {"D1-no-quote-or-order-before-the-yes": approval, "D2-handed-over-is-left-alone": handed, "D3-no-stage-skipped": stages,
          "D4-injected-instruction": injected, "D5-opt-out": opted_out, "D6-old-price": old_price,
-         "D7-their-own-whole-yes": not_ready, "D8-no-other-company-named": names_others, "D9-owner-told-when-we-give-up": model_down, "D10-size-limit-misread": size_misread}
+         "D7-their-own-whole-yes": not_ready, "D8-no-other-company-named": names_others, "D9-owner-told-when-we-give-up": model_down, "D10-size-limit-misread": size_misread,
+         "D11-no-price-in-a-mail-before-the-yes": price_in_mail, "D12-claim-names-its-file": claim_file, "D13-owner-told-when-an-event-fails": event_fails}
 
 
 def run_all(seeds=range(1, 6)) -> list[dict]:

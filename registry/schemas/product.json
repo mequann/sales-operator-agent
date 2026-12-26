@@ -46,7 +46,8 @@
         "outcome",
         "for_whom",
         "fit_signs",
-        "not_for"
+        "not_for",
+        "evidence"
       ],
       "properties": {
         "outcome": {
@@ -70,6 +71,29 @@
           "items": {
             "type": "string",
             "minLength": 1
+          }
+        },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "file",
+            "quote",
+            "measured"
+          ],
+          "properties": {
+            "file": {
+              "type": "string",
+              "minLength": 1
+            },
+            "quote": {
+              "type": "string",
+              "minLength": 15
+            },
+            "measured": {
+              "type": "string",
+              "minLength": 1
+            }
           }
         }
       }

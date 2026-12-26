@@ -71,7 +71,7 @@ pip install anthropic
 python3 -m opagent week --provider anthropic --dir runs/model
 ```
 
-`--provider openai` takes any endpoint that speaks that API. The models are named in `registry/models/models.yaml` (a small one for four agents, a middle one for two), and the month projects to about $1. Each agent has a daily limit in dollars. We haven't run a month this way. The desk's model stands in `registry/market/desk.yaml`; its limit is a number of turns per event, not dollars.
+`--provider openai` takes any endpoint that speaks that API. The models are named in `registry/models/models.yaml` (a small one for four agents, a middle one for two), and the month projects to about $1. Each agent has a daily limit in dollars. We haven't run a month this way. The desk uses the middle one (`registry/market/desk.yaml`); its limit is a number of turns per event, not dollars.
 
 ## Tests and evals
 
@@ -120,7 +120,7 @@ The six agents can also be connected to outside services with `opagent live` and
 | `memory/`, `traces/` | from the submitted run |
 | `evals/`, `tests/` | cases, results, tests |
 | `interim/` | the world and five scenarios admitted in Sim Hours (`simhours/`), and our own six failures |
-| `evidence/` | the Week 2 files that the product claims quote; `market/` has the scores and traces of the desk's runs |
+| `evidence/` | the Week 2 files that the product claims quote; `market/` has the scores and traces of the desk's runs, and the evidence page it reads there |
 
 ## Credit
 
