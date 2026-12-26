@@ -118,3 +118,12 @@ def test_merged_agent_figures():
 def test_no_placeholder_is_left():
     for p in ROOT.glob("*.md"):
         assert not re.search(r"@[A-Z]+@", p.read_text(encoding="utf-8")), p.name
+
+
+def test_readme_main_numbers_are_the_results():
+    readme, results = ((ROOT / f).read_text(encoding="utf-8") for f in ("README.md", "RESULTS.md"))
+    total = re.search(r"\| \*\*all\*\* \| (\d+) \| [\d.]+ \| ([\d.]+) \| ([\d.]+) \|.*\| ([\d.]+) \|", results)
+    steps, conversation, lead, cost = int(total[1]), *(float(total[i]) for i in (2, 3, 4))
+    assert f"{steps} steps" in readme and f"**${cost:.2f}, projected** (${conversation:.2f} of it `conversation`, ${lead:.2f} `lead`)" in readme
+    runs = json.loads((ROOT / "evidence" / "market" / "runs.json").read_text(encoding="utf-8"))
+    assert "0.71" in json.dumps(runs) and "**$0.71, really spent**" in readme

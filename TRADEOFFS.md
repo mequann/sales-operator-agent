@@ -135,6 +135,7 @@ A close second: we thought 21 crash tests were enough. Killing the process every
 1. Run the month and the hard mails with a real model, five times each, and count forgotten promises and refused actions.
 2. Give opt-out detection to a small model as a third opinion on every mail the patterns pass.
 3. Make the market harder. 28 of 29 companies replied, which no real market does, so our goal was never at risk.
+4. Ask the owner which other steps commit the business, such as a start date or a promised result, and put those behind the same approval check.
 
 ## 13. One agent for the Sim Hours market
 

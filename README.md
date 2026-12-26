@@ -8,6 +8,16 @@ Python 3.10 or newer, no agent framework, one SQLite file.
 
 **Where to look first.** `EVIDENCE.md` shows, with file and line, the hand-offs between the agents, what entered their context, the restarts, every refusal, and the outside market before and after its fix. `CLAIMS.md` has each number with its file, the known gaps, and a note to the owner.
 
+**The main numbers.**
+
+| | Figure | File |
+|---|---|---|
+| The month: six agents, no model called | 29 companies written to, 12 calls, 3 pilots, 256 steps | `RESULTS.md` |
+| What those 256 steps would cost | **$0.92, projected** ($0.78 of it `conversation`, $0.12 `lead`) | `RESULTS.md`, Cost |
+| The outside market: one agent, a real model, six companies | **$0.71, really spent** in the first run that scored 100 | `evidence/market/runs.json` |
+
+**The decision that proved wrong.** We checked the owner's approval only before orders. In a graded run a company of 8 people then got a quote before the owner's yes. Now one check stands before quotes, orders and prices in mails: without it case D1 fails 5 of 5 times, with it it passes 5 of 5 (`TRADEOFFS.md`, `FAILURES.md`). Next we would ask the owner which other steps commit the business, such as a start date, and run the month with a real model.
+
 | Question | Document | Raw files |
 |---|---|---|
 | Who does what, and why several agents? | `ARCHITECTURE.md` | `traces/cinderhill.jsonl`, `registry/`, `evals/results/measures.json` |
