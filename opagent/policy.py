@@ -13,7 +13,7 @@ from .clock import dt, iso, next_open, plus
 from .render import Rendered, prose
 
 RANK = {"act": 0, "act_tell": 1, "later": 2, "approve": 3, "never": 4}
-MONEY = re.compile(r"[$€£]\s?\d|\d\s?%|\b\d[\d,.]*\s?(usd|eur|kes|etb)\b|\b(usd|eur|kes|etb|br)\.?\s?\d|\b(dollars?|bucks|euros?|pounds|shillings?|birr|per ?cent)\b|ብር", re.I)
+MONEY = re.compile(r"[$€£]\s?\d|\d\s?%|\b\d[\d,.]*\s?(usd|eur|kes)\b|\b(dollars?|bucks|euros?|pounds|shillings?|per ?cent)\b", re.I)
 NUMBER = re.compile(r"(?<![\w.])\d[\d,]*(?:\.\d+)?|\b(?:dozens?|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen|(?:twen|thir|for|fif|six|seven|eigh|nine)ty|hundreds?|thousands?|millions?)\b", re.I)
 NOT = re.compile(r"\b(not|never|cannot|(won|don|can|wouldn|shouldn|didn|isn|aren) t)\b|^no\b")      # on normalised text: "won't" is "won t"
 SPECIAL_OFFER = re.compile(r"\b(discount|special (price|rate|deal)|half[- ]price|half (off|(of )?(the|our|your|that) (\w+ )?(price|rate|cost|fee))|on the house|free (pilot|trial|change)|for free|no charge|cheaper)\b", re.I)

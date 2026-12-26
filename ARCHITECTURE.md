@@ -19,8 +19,8 @@ One Python process, one SQLite file. Six agents share an executor, and in their 
 | lead | start, each morning, each Monday | start work, forecast, report, propose a registry change | The only one that sees the whole pipeline, so it never sees a prospect's words | cost up 19% to 20%, 25% more tokens per mail read, and in 54 runs another company was in view |
 | research | a company to look at | look up, record a fit | Two short steps per company on the small model | cost up 16% to 17% |
 | outreach | first message, follow-up | send from an approved template, propose a template | Has no prices, so it can't quote one | cost up 19% to 20% |
-| conversation | a reply, a promise due, an owner's answer | 15 tools: answer, remember, promise, book, close, opt out, hand over | The only one that reads strangers' free text | (the base for this table) |
-| pilot | a signed yes, news of an order | place an order (waits for the owner), update the customer | The order tool stays out of reach of a stranger's mail | cost up 7%, and the order tool is open while a mail is read |
+| conversation | a reply, a promise due, an owner's answer | 15 tools: answer, remember, promise, book, close, opt out, hand over | The only one that reads whole mails from strangers | (the base for this table) |
+| pilot | a signed yes, news of an order | place an order (waits for the owner), update the customer | It sees marked quotes from a mail, never the thread | cost up 7%, and the order tool is open while a mail is read |
 | coach | an owner's edit, the week's end | score forecasts, write lessons, shift the template mix | Writes business memory, so it must not read prospects | cost up 9% to 10%, and lesson tools are in reach while a mail is read, held back only by rule R02 |
 
 One agent for everything used 1,182,420 input tokens against 545,940. At one model's price it costs 98% to 100% more. Against our real mix of models it is $2.55 to $0.92, because four of the six run on the small one. It had 27 tools open while reading a stranger's mail, against 15, and in 122 runs it could see another company. It failed the eval case on that and sold just as well, but a scripted responder can't show whether a model would get worse with more in view. Source: `evals/results/measures.json`, `generalist`.
@@ -67,7 +67,7 @@ A change makes a new version. It is checked first (schema, evidence quotes, lock
 
 ## The desk, for the Sim Hours market
 
-`opagent/desk.py` is a seventh agent with a loop of its own, on the same store, front door and stop file. An event has 60 seconds there, so one agent handles one company's event from start to end instead of handing it on. It reads mail and can order, which the six keep apart. The checks in its `do_*` functions carry that risk: they allow or refuse, on prices in force, the size limit, opt-outs, evidence and the customer's own words. Writes use the same scheme: words on disk first, one key per case, an unanswered call repeated with the same key. `TRADEOFFS.md` 13 has the reasons.
+`opagent/desk.py` is a seventh agent with a loop of its own, on the same store, front door and stop file. An event has 60 seconds there, so one agent handles one company's event from start to end instead of handing it on. It reads mail and can order, which the six keep apart. The checks in its `do_*` functions carry that risk: they allow or refuse, on prices in force, the size limit, opt-outs, evidence files, other companies' names and the customer's own words. A claim that names no file is not caught. Writes use the same scheme: words on disk first, one key per case, an unanswered call repeated with the same key. On the graded market it scored 78, then 100 after one missing check was added (`EVIDENCE.md`). Four more were added since. `TRADEOFFS.md` 13 has the reasons.
 
 ## What this shape can't do
 

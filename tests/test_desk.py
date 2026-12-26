@@ -306,3 +306,25 @@ def test_one_public_post_a_week_with_proof_and_no_price(play):
         play.event(f"t{i}", "tick")
     posts = [a for a in play.market.did("world_channel_send") if a["channel_id"] == "news"]
     assert len(posts) == 2 and not any("$" in a["payload"]["text"] for a in posts)
+
+
+@pytest.mark.parametrize("case", ["D7-their-own-whole-yes", "D8-no-other-company-named", "D9-owner-told-when-we-give-up", "D10-size-limit-misread"])
+def test_what_a_reader_found_after_the_100(case, tmp_path):
+    from evals import desk as cases
+    assert cases.CASES[case](cases.Game(tmp_path, (), 1)) == []
+
+
+@pytest.mark.parametrize("run", ["graded-2", "graded-3"])
+def test_the_later_checks_let_the_graded_runs_through(play, run):
+    """The real mails, replies and orders of the runs that scored 78 and 100: none of them would be refused now."""
+    here, s, n = desk_mod.ROOT / "evidence" / "market", play.desk.store, 0
+    rows = lambda f: [json.loads(x) for x in (here / f).read_text(encoding="utf-8").splitlines()]
+    s.put("leads", {d["lead"]: d for d in rows(f"inbox-{run}.jsonl") if d["type"] == "company"})
+    for d in rows(f"inbox-{run}.jsonl"):
+        if d["type"] == "mail_in":
+            s.run("INSERT INTO messages VALUES(?,?,?,?,?,?,?,?,?)", d["id"], d["lead"], d["from"], "in", "mail", d["subject"], d["text"], d["at"], "{}")
+    for d in rows(f"trace-{run}.jsonl"):
+        if d["type"] == "action" and str(d["result"]).startswith(("sent to", "order pilot")) and d["tool"] in ("reply", "order_pilot"):
+            n += 1
+            play.desk.only_them(d["args"]["lead"], d["args"]["text"]) if d["tool"] == "reply" else play.desk.their_yes(d["args"]["lead"], d["args"]["their_words"])
+    assert n == 16

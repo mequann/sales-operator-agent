@@ -1,6 +1,6 @@
 # What the agents may do
 
-Each tool has a tier in `registry/agents/`, and the owner's rules (`registry/owners/owner.yaml`) can only make it stricter. Counts and examples come from the submitted run (`ashcombe` is `traces/ashcombe.jsonl`). The Sim Hours desk isn't in the table: checks in `opagent/desk.py` hold it, and it publishes one post a week with proven claims only.
+Each tool has a tier in `registry/agents/`, and the owner's rules (`registry/owners/owner.yaml`) can only make it stricter. Counts and examples come from the submitted run (`ashcombe` is `traces/ashcombe.jsonl`). The Sim Hours desk isn't in the table: its approvals are in `EVIDENCE.md`, section 6, and it posts once a week, with proven claims only.
 
 | Tier | Action | Times | Example (action id, trace) |
 |-----|------------|---|---------------------|

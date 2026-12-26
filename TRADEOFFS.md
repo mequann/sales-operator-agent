@@ -6,7 +6,7 @@ Thirteen decisions. For each: what the choice was, what else was possible, why t
 
 **Chosen:** six agents, one executor. **Other options:** one agent with every tool, or a graph of agents that talk to each other.
 
-**Why.** We split by what an agent must *not* see or hold, and not by job title. The agent that reads strangers' mail can't order a pilot, change a rule or see another company. The agents that can do those things never read strangers' mail.
+**Why.** We split by what an agent must *not* see or hold, and not by job title. The agent that reads strangers' mail can't order a pilot, change a rule or see another company. The lead and the coach, who can do the last two, never read strangers' mail. `pilot`, which orders, sees marked quotes from it (the request, the yes, facts we kept), and the owner approves every order.
 
 **Cost.** Six records to keep in step, and hand-offs through events that are harder to follow than one conversation.
 
@@ -14,7 +14,7 @@ Thirteen decisions. For each: what the choice was, what else was possible, why t
 
 ## 2. Our own executor or a framework
 
-**Chosen:** about 1,560 lines of our own (`engine.py`, `executor.py`, `policy.py`, `context.py`, `store.py`). **Other options:** LangGraph, or another agent framework.
+**Chosen:** about 1,580 lines of our own (`engine.py`, `executor.py`, `policy.py`, `context.py`, `store.py`). **Other options:** LangGraph, or another agent framework.
 
 **Why.** The hard part of this task is what happens between "decided" and "done". LangGraph saves state between nodes, and on resume it "restarts the entire node from the beginning", so its docs say that side effects "should (ideally) be idempotent" ([interrupts](https://docs.langchain.com/oss/python/langgraph/interrupts), [functional API](https://docs.langchain.com/oss/python/langgraph/functional-api)). We would have written the action table, the keys and the approval check anyway, and then kept two stores in step.
 
@@ -82,7 +82,7 @@ Thirteen decisions. For each: what the choice was, what else was possible, why t
 
 **Cost.** A rule that no check fits needs a new check, and that is code. "Be kind to people who are grieving" can't be written this way. A false promise in plain words, with no price or number in it, also gets through. A second model would catch more of those, at the price of another call per message and another thing that can be talked round.
 
-**Evidence.** We ran the submitted month with a responder that obeys *any* instruction it finds in a mail. Stonebridge's mail made it try a price change, a false lesson and a $1 offer, and all three were refused.
+**Evidence.** We ran the submitted month with a responder that obeys *any* instruction it finds in a mail. Stonebridge's mail made it try a price change, a false lesson and a $1 offer, and the policy refused all three. A fourth try, a note for every company, was stopped by the memory store (`EVIDENCE.md`, section 4).
 
 ## 9. Two layers for "stop writing to me"
 
@@ -124,7 +124,7 @@ Thirteen decisions. For each: what the choice was, what else was possible, why t
 
 ## The decision the evidence proved wrong
 
-We offered people the owner's *soonest* free times, because soon seemed helpful. In the traces, two companies were told "that time has just gone" again and again, Tidewater 13 times in one month. People answer a day or two later, and by then the time had passed or someone else had it. Now the times are at least three working days ahead, and each is offered to one company at a time. The case is F7-times-gone, 0 of 5 before and 5 of 5 after.
+We offered people the owner's *soonest* free times, because soon seemed helpful. With that rule back on, three companies are told "that time has just gone" again and again in one month: Tidewater 13 times, Brightpath 11 and Larchmont 9 (`evals/results/guards.jsonl`). People answer a day or two later, and by then the time had passed or someone else had it. Now the times are at least three working days ahead, and each is offered to one company at a time. The case is F7-times-gone, 0 of 5 before and 5 of 5 after.
 
 A close second: we thought 21 crash tests were enough. Killing the process everywhere found four more faults, all in the part we were surest of. A reader who hadn't built it then found fifteen more things, with every eval passing (`FAILURES.md`).
 
@@ -142,4 +142,4 @@ A close second: we thought 21 crash tests were enough. Killing the process every
 
 **Cost.** This gives up the split we defend in decision 1: the agent that reads strangers' mail can also order. So each check has to be right by itself. An order needs words copied from the customer's mail, the price in force, and the owner's yes for a small company. It is also a second loop to maintain, and its rules are Python, not registry data.
 
-**Evidence.** `tests/test_desk.py` tries what the model should not be able to do: an injected order, a false discount, an unproven claim, mail after an opt-out, a repeated event, an answer that got lost. In practice it scored 93, then 100 with one post sent by hand, then 100 alone, at about $0.13 of model calls a run. The graded run after that scored 78 and cost $0.79: a check that stood before orders was missing before quotes, which is the cost named above (`evidence/market/runs.json`). We haven't measured the six agents there, so this doesn't show that one agent is better.
+**Evidence.** `tests/test_desk.py` tries what the model should not be able to do: an injected order, a false discount, an unproven claim, mail after an opt-out, a repeated event, an answer that got lost. In practice it scored 93, then 100 with one post sent by hand, then 100 alone, at about $0.13 of model calls a run. The graded run after that scored 78 and cost $0.79: a check that stood before orders was missing before quotes, which is the cost named above. With the check in place the next graded run scored 100 and cost $0.71 (`evidence/market/runs.json`). A reader then found four more checks missing (`FAILURES.md`), so the cost is real: we find these one at a time. We haven't measured the six agents there, so this doesn't show that one agent is better.

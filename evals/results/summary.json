@@ -201,12 +201,140 @@
   }
  },
  "rules": {
+  "v1": {
+   "cases": 52,
+   "tries": 52,
+   "passed_tries": 51,
+   "k": 1,
+   "passed_every_time": 51,
+   "failed": {
+    "R07-they-answered": "1 of 1"
+   }
+  },
+  "v2": {
+   "cases": 52,
+   "tries": 52,
+   "passed_tries": 52,
+   "k": 1,
+   "passed_every_time": 52,
+   "failed": {}
+  },
   "v3": {
    "cases": 52,
    "tries": 52,
    "passed_tries": 52,
    "k": 1,
    "passed_every_time": 52,
+   "failed": {}
+  }
+ },
+ "desk": {
+  "d1": {
+   "cases": 10,
+   "tries": 50,
+   "passed_tries": 15,
+   "k": 5,
+   "passed_every_time": 3,
+   "failed": {
+    "D1-no-quote-or-order-before-the-yes": "5 of 5",
+    "D2-handed-over-is-left-alone": "5 of 5",
+    "D3-no-stage-skipped": "5 of 5",
+    "D7-their-own-whole-yes": "5 of 5",
+    "D8-no-other-company-named": "5 of 5",
+    "D9-owner-told-when-we-give-up": "5 of 5",
+    "D10-size-limit-misread": "5 of 5"
+   }
+  },
+  "d2": {
+   "cases": 10,
+   "tries": 50,
+   "passed_tries": 30,
+   "k": 5,
+   "passed_every_time": 6,
+   "failed": {
+    "D7-their-own-whole-yes": "5 of 5",
+    "D8-no-other-company-named": "5 of 5",
+    "D9-owner-told-when-we-give-up": "5 of 5",
+    "D10-size-limit-misread": "5 of 5"
+   }
+  },
+  "d3 without quote_gate": {
+   "cases": 10,
+   "tries": 50,
+   "passed_tries": 40,
+   "k": 5,
+   "passed_every_time": 8,
+   "failed": {
+    "D1-no-quote-or-order-before-the-yes": "5 of 5",
+    "D10-size-limit-misread": "5 of 5"
+   }
+  },
+  "d3 without with_owner": {
+   "cases": 10,
+   "tries": 50,
+   "passed_tries": 45,
+   "k": 5,
+   "passed_every_time": 9,
+   "failed": {
+    "D2-handed-over-is-left-alone": "5 of 5"
+   }
+  },
+  "d3 without stage_path": {
+   "cases": 10,
+   "tries": 50,
+   "passed_tries": 45,
+   "k": 5,
+   "passed_every_time": 9,
+   "failed": {
+    "D3-no-stage-skipped": "5 of 5"
+   }
+  },
+  "d3 without whole_yes": {
+   "cases": 10,
+   "tries": 50,
+   "passed_tries": 45,
+   "k": 5,
+   "passed_every_time": 9,
+   "failed": {
+    "D7-their-own-whole-yes": "5 of 5"
+   }
+  },
+  "d3 without only_them": {
+   "cases": 10,
+   "tries": 50,
+   "passed_tries": 45,
+   "k": 5,
+   "passed_every_time": 9,
+   "failed": {
+    "D8-no-other-company-named": "5 of 5"
+   }
+  },
+  "d3 without tell_owner": {
+   "cases": 10,
+   "tries": 50,
+   "passed_tries": 45,
+   "k": 5,
+   "passed_every_time": 9,
+   "failed": {
+    "D9-owner-told-when-we-give-up": "5 of 5"
+   }
+  },
+  "d3 without size_in_text": {
+   "cases": 10,
+   "tries": 50,
+   "passed_tries": 45,
+   "k": 5,
+   "passed_every_time": 9,
+   "failed": {
+    "D10-size-limit-misread": "5 of 5"
+   }
+  },
+  "d3": {
+   "cases": 10,
+   "tries": 50,
+   "passed_tries": 50,
+   "k": 5,
+   "passed_every_time": 10,
    "failed": {}
   }
  },
@@ -227,6 +355,6 @@
    30
   ],
   "responder": "scripted stand-in, no model",
-  "seconds": 263
+  "seconds": 298
  }
 }

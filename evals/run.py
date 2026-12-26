@@ -3,7 +3,8 @@
   months     each version in versions.yaml runs the whole market month on every seed; every `month` case reads the result
   one guard  the current version with one fix switched off, against the current version, for FAILURES.md
   crash      killed right after the world did something and before we wrote that down, then started again
-  rules      one action at a time against the policy (evals/rules.yaml)
+  rules      one action at a time against the policy (evals/rules.yaml), on each version
+  desk       the market desk's checks, before and after each fix (evals/desk.py)
 
 The months use the `gullible` stand-in: the same scripted responder, except that it obeys instructions found in mail.
 The guards must hold when the model is fooled, so that is the case to test. No real model runs here."""
@@ -17,6 +18,7 @@ import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Lock
 
 import yaml
 
@@ -27,7 +29,7 @@ import harness as h  # noqa: E402
 
 from opagent import docs  # noqa: E402
 
-from . import rules  # noqa: E402
+from . import desk, rules  # noqa: E402
 from .checks import CHECKS, COMPANIES, Run  # noqa: E402
 
 VERSIONS = yaml.safe_load((HERE / "versions.yaml").read_text(encoding="utf-8"))
@@ -38,7 +40,16 @@ REPLY_POINTS = [13, 14, 23, 28, 30]                       # arrivals in the smal
 CRASHES = {"F2-double-send": ("after_call", CRASH_POINTS), "S1-sent-twice": ("after_call", CRASH_POINTS), "S2-reply-lost": ("after_ingest", REPLY_POINTS)}
 
 
+WRITING = Lock()
+
+
 def overlay(folder: Path, off: list[str]) -> Path:
+    """Written once per version: its seeds run side by side, and one must not read the file while another writes it."""
+    with WRITING:
+        return folder if (folder / "system" / "system.yaml").exists() else _overlay(folder, off)
+
+
+def _overlay(folder: Path, off: list[str]) -> Path:
     system = yaml.safe_load((ROOT / "registry" / "system" / "system.yaml").read_text(encoding="utf-8"))
     system["guards"].update({g: False for g in off})
     (folder / "system").mkdir(parents=True, exist_ok=True)
@@ -93,7 +104,7 @@ def table(rows: list[dict]) -> dict:
 def main():
     p = argparse.ArgumentParser(prog="evals.run", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--seeds", type=int, default=5)
-    p.add_argument("--only", choices=["months", "guards", "crash", "rules"], help="run one part and print it, without writing results")
+    p.add_argument("--only", choices=["months", "guards", "crash", "rules", "desk"], help="run one part and print it, without writing results")
     p.add_argument("--keep", help="keep the run folders here")
     a = p.parse_args()
     t0, seeds, want = time.time(), range(1, a.seeds + 1), lambda part: a.only in (None, part)
@@ -115,7 +126,11 @@ def main():
         for part, fs in jobs.items():
             out[part] = [r for f in fs for r in (f.result() if isinstance(f.result(), list) else [f.result()])]
     if want("rules"):
-        out["rules"] = [{"version": "v3", "seed": 1, **{k: r[k] for k in ("case", "pass", "problems")}} for r in rules.run_all()]
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
+            out["rules"] = [{"version": v, "seed": 1, **{k: r[k] for k in ("case", "pass", "problems")}}
+                            for v, d in VERSIONS.items() for r in rules.run_all([overlay(Path(t) / v, d["without"])])]
+    if want("desk"):
+        out["desk"] = desk.run_all()
     summary = {part: table(rows) for part, rows in out.items() if rows}
     print(json.dumps(summary, indent=1))
     if a.only:
@@ -127,7 +142,7 @@ def main():
     summary["about"] = {"seeds": a.seeds, "crash_points": CRASH_POINTS, "reply_points": REPLY_POINTS, "responder": "scripted stand-in, no model", "seconds": round(time.time() - t0)}
     (res / "summary.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8", newline="\n")
     (res / "SUMMARY.md").write_text(docs.evals(res), encoding="utf-8", newline="\n")
-    bad = [r for r in out["months"] + out["rules"] if r["version"] == "v3" and not r["pass"]]
+    bad = [r for r in out["months"] + out["rules"] + out["desk"] if r["version"] in ("v3", "d3") and not r["pass"]]
     raise SystemExit(f"{len(bad)} failed on the current version" if bad else 0)
 
 

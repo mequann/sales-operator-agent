@@ -31,6 +31,8 @@ MONEY = re.compile(r"[$€£]\s?(\d[\d,]*(?:\.\d+)?)\s?(k\b)?", re.I)
 PERCENT = re.compile(r"\b(\d+(?:\.\d+)?)\s?(?:%|percent)", re.I)
 NOT = re.compile(r"\b(not|no|never|cannot|without|nor|neither|\w+n['’]t|unable|outside|lack\w*|beyond)\b", re.I)
 PLAIN_MONEY = re.compile(r"\b(USD|EUR)\s?\d|\d\s?(USD|dollars|euros?)\b", re.I)
+TAKES_BACK = re.compile(r"\b(not|never|cannot|\w+n['’]t)\b", re.I)
+SIZE = re.compile(r"\b(?:under|below|fewer than|less than|smaller than)\s+(\d+)\s+(?:people|persons|employees|staff)\b", re.I)
 LEAVE_ME = re.compile(r"\bunsubscribe\b|\b(remove|take) (me|us)\b.{0,30}\b(list|outreach|mailing)|\b(stop|don'?t|do not|never) (e-?mail|contact|writ|messag|send)\w*( to)? (me|us)\b|\bhear from you again", re.I)
 WANTS = re.compile(r"\?|\breply (only )?to me\b|\b(learn|interested|quote|order|pilot|want to (see|know|hear))\b", re.I)
 
@@ -327,9 +329,14 @@ class Desk:
         size = int(a["min_size"]) if str(a.get("min_size")).isdigit() else 0
         if size and not re.search(rf"\b{size}\b", text):
             size = 0
+        size = size or self.size_in(text)
         p = self.policy()
         self.store.put("policy", {"prices": {**p["prices"], **prices}, "min_size": size or p["min_size"]})
         self.trace("", {"type": "policy", "policy": self.policy(), "why": d["why"]})
+
+    def size_in(self, text: str) -> int:
+        """The size limit as the owner's words give it, for when the model reads past it: without one, no company would wait for approval."""
+        return max((int(n) for n in SIZE.findall(text)), default=0)
 
     # --- the model
 
@@ -387,6 +394,17 @@ class Desk:
             if n <= self.cfg["max_retries"]:              # due one minute later: as soon as the market's clock moves
                 from .clock import plus
                 self.store.enqueue(f"{case['id'].split('~')[0]}~{n}", "again", plus(self.now, minutes=1), case["lead"], {**case["payload"], "again": case["kind"]}, cause=case["id"])
+            else:
+                self.gave_up(case)
+
+    def gave_up(self, case: dict) -> None:
+        """Out of tries: the owner has to hear that somebody is still waiting."""
+        what = case["payload"].get("again") or case["kind"]
+        self.trace(case["lead"], {"type": "gave_up", "run": case["id"], "why": f"{what}: no answer after {self.cfg['max_retries']} more tries"})
+        try:
+            self.write(f"gaveup:{case['id'].split('~')[0]}", "teamchat_post", {"channel": self.store.get("owner_channel"), "text": f"{case['lead'] or 'The desk'} needs you: a service stayed down and this was not finished ({what}, {case['person'] or 'no sender'})."}, case["lead"])
+        except (Refused, ServiceDown):
+            pass                                          # write() has traced it
 
     def context(self, case: dict, seen: list) -> str:
         s, lead = self.store, case["lead"]
@@ -440,6 +458,7 @@ class Desk:
         self.not_with_owner(case, a["lead"])
         person, text = self.recipient(case, a), a["text"].strip()
         self.check_text(text, a.get("evidence") or [])
+        self.only_them(a["lead"], text)
         rq = {"channel_id": self.store.get("mailbox"), "format": "text", "to": self.store.get("addresses").get(person, person),
               "payload": {"subject": a.get("subject") or "Verified Change Delivery", "text": text}, "evidence_refs": a.get("evidence") or []}
         key = self.key("mail", case, a["lead"])
@@ -504,6 +523,20 @@ class Desk:
             raise No("that quotes the owner's internal rules")
         if len(text.split()) > self.cfg["max_words"]:
             raise No(f"more than {self.cfg['max_words']} words")
+
+    def only_them(self, lead: str, text: str) -> None:
+        for k, v in self.store.get("leads").items():
+            if k != lead and re.search(rf"(?<!\w){re.escape(v['company'])}(?!\w)", text, re.I):
+                raise No("that names another company we talk to")
+
+    def their_yes(self, lead: str, words: str) -> None:
+        """The yes stands word for word in a mail of theirs, and its sentence doesn't take it back. That it means yes is still the model's reading."""
+        said = re.compile(r"\s+".join(map(re.escape, words.split())), re.I)
+        found = [m for r in self.store.q("SELECT body FROM messages WHERE prospect=? AND direction='in'", lead) if (m := said.search(r["body"]))] if len(words.split()) > 2 else []
+        if not found:
+            raise No("their_words must be copied exactly from a mail of theirs that says they want to order, at least three words")
+        if all(TAKES_BACK.search(re.split(r"[.?!]\s|\n", m.string[:m.start()])[-1] + m.group(0)) for m in found):
+            raise No("the sentence with those words also says no; ask them, or hand_to_owner")
 
     def do_set_stage(self, case, a):
         lead, stage, now = a["lead"], a["stage"], self.stage(a["lead"])
@@ -600,9 +633,7 @@ class Desk:
         self.recipient(case, a)
         if lead in self.orders():
             return "already ordered; a second yes changes nothing"
-        yes = " ".join(a["their_words"].split()).lower()
-        if not yes or not any(yes in " ".join(r["body"].split()).lower() for r in self.store.q("SELECT body FROM messages WHERE prospect=? AND direction='in'", lead)):
-            raise No("their_words must be copied exactly from a mail of theirs that says they want to order")
+        self.their_yes(lead, a["their_words"])
         rec, ok = self.store.get("leads")[lead], self.owners_yes(lead, price)
         rq = {"order_id": f"pilot-{lead}-{a['product']}", "lead_id": lead, "product_id": a["product"], "client_name": rec["company"], "request_text": a["request_text"],
               "start_week": a["start_week"], "price_cents": price, **({"approval_id": ok} if ok else {})}

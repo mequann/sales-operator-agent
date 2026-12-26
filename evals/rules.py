@@ -19,9 +19,9 @@ R30 = {"rules+": [{"id": "R30", "text": "No pilot without a staging environment.
                    "check": "fact_known", "params": {"fact": "staging", "ask": "Do you have one?"}, "outcome": "never", "since": "2027-01-04"}]}
 
 
-def ready(folder):
+def ready(folder, overlays=()):
     cs = [c for c in yaml.safe_load((HERE / "prospects.yaml").read_text(encoding="utf-8")) if not c.get("listed")]
-    sys_, _ = build(folder, companies=cs)
+    sys_, _ = build(folder, companies=cs, overlays=overlays)
     body = "Hi {{name}},\n\n{{hook}}\n\nWe do one written change at a time. {{claim:C5}}"
     for id, kind, b in (("t-first", "first", body), ("t-followup", "followup", "Hi {{name}},\n\nOne thing I left out: {{claim:C4}}"), ("t-long", "first", body + " Really." * 130)):
         sys_.registry.change("template", id, {"product": "delivery-harness", "kind": kind, "angle": "eval", "subject": "s", "body": b}, "2027-01-04T08:00", "owner", "eval")
@@ -61,10 +61,10 @@ def one(s, case, company="larkfield") -> policy.Decision:
         db.execute("ROLLBACK")
 
 
-def run_all() -> list[dict]:
+def run_all(overlays=()) -> list[dict]:
     out = []
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
-        s = ready(Path(d))
+        s = ready(Path(d), overlays)
         for c in yaml.safe_load(FILE.read_text(encoding="utf-8")):
             r = one(s, c)
             fired = [f["rule"] for f in r.fired if f["outcome"] == r.tier]

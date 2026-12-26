@@ -1,6 +1,6 @@
 # Context and memory
 
-This page describes the six agents. The Sim Hours desk gets one fixed list of blocks (`Desk.context` in `opagent/desk.py`): the owner's pages and answers, prices in force, one company's mail in full, what was done, approvals, and the event with outside text marked as untrusted. It has no size budgets.
+This page describes the six agents. The Sim Hours desk gets one fixed list of blocks (`Desk.context` in `opagent/desk.py`): the owner's pages and answers, prices in force, mail in full, what was done, approvals, and the event with outside text marked as untrusted. When the event is about one company, only that company's mail and record are in it. On a tick, an owner's change or an owner's note, **every company's are**, because the desk has to look for open work. Then code holds it: a mail goes only to the last person who wrote at that company, and one that names another company is refused. It has no size budgets.
 
 Every step of an agent starts from nothing. What it sees is a list of blocks, set in the agent's registry entry. Each block has one source, a form and a size budget, and nothing enters by another way. `opagent/context.py` builds them, and the trace of a step names each block, its size and a hash of its text (`traces/blocks.jsonl` holds the text).
 
@@ -22,6 +22,8 @@ Size is the middle and the largest seen in the submitted run, then the budget. T
 Every agent also gets its own instructions (`system`, 397 to 1,032 tokens, budget 1,500) and, on a second turn, the results of its first actions (`observations`).
 
 Budgets are loose on purpose. The thread is the one block that grows with time, and it has the tightest budget compared with its size.
+
+`EVIDENCE.md`, section 2, counts the blocks that really entered each agent in the month: no block came from two sources, and none was over its budget.
 
 ## Where each shared fact lives
 
@@ -54,7 +56,7 @@ An entry has a scope, a subject, a key, a value, a source, a level of trust and 
 
 The latest mails stay in full and older ones become one line each. That happened in 9 steps of the submitted run. A shortened thread keeps what was said first and loses what is still owed, so promises don't live there. `promise` writes a ledger entry with a due date and its own wake-up, in the same step as the mail. Open promises are a block of their own, and the thread can shrink without touching them.
 
-Foxglove asked on 7 January who owns the code. On 12 January the owner answered. The step that used the answer had a shortened thread, and the promise was still there in `commitments` (`traces/foxglove.jsonl`, run `answer:35/conversation`). With the ledger switched off, that promise was never kept in 5 of 5 months (case F5-lost-promise).
+Foxglove asked on 7 January who owns the code, and we promised an answer by 11 January. The owner hadn't answered by then, so that promise was missed: the ledger woke the agent on the day, it told the customer so, and promised again (`traces/foxglove.jsonl`, lines 25 to 27). The owner answered on 12 January. The step that used the answer had a shortened thread, and the second promise was still there in `commitments` (run `answer:35/conversation`). With the ledger switched off, that promise was never kept in 5 of 5 months (case F5-lost-promise).
 
 ## What we don't do
 

@@ -13,7 +13,6 @@ import json
 import os
 import re
 import time
-import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from http.client import HTTPException
@@ -33,10 +32,6 @@ class Reply:
 
 
 class ProviderError(Exception):
-    pass
-
-
-class OutOfBudget(ProviderError):
     pass
 
 
@@ -110,11 +105,6 @@ class OpenAICompatible:
             with urllib.request.urlopen(rq, timeout=120) as f:
                 d = json.load(f)
             text = d["choices"][0]["message"]["content"] or ""
-        except urllib.error.HTTPError as e:
-            body = e.read().decode("utf-8", "replace")[:300]
-            if e.code == 402 or (e.code == 429 and "insufficient_quota" in body):
-                raise OutOfBudget(f"model endpoint: out of budget ({e.code})") from None
-            raise ProviderError(f"model endpoint: HTTP {e.code}: {body}") from None
         except (OSError, HTTPException, ValueError, LookupError, TypeError) as e:
             raise ProviderError(f"model endpoint: {type(e).__name__}: {e}") from None
         u = d.get("usage", {})
@@ -146,22 +136,6 @@ class Bridge:
                      tokens(system + user), tokens(text), False)
 
 
-class Fallback:
-    """OpenAI first; once it says the budget is spent, Anthropic for the rest of the run."""
-    name = "openai+anthropic"
-
-    def __init__(self, first=None, then=AnthropicProvider):
-        self.first, self.then, self.backup = first or OpenAICompatible(), then, None
-
-    def decide(self, system: str, user: str, model: dict) -> Reply:
-        if self.backup is None:
-            try:
-                return self.first.decide(system, user, model)
-            except OutOfBudget:
-                self.backup = self.then()
-        return self.backup.decide(system, user, model)
-
-
 def make(name: str):
     return {"standin": StandIn, "gullible": lambda: StandIn(gullible=True), "anthropic": AnthropicProvider,
-            "openai": OpenAICompatible, "openai+anthropic": Fallback, "bridge": Bridge}[name]()
+            "openai": OpenAICompatible, "bridge": Bridge}[name]()

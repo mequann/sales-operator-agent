@@ -18,11 +18,8 @@ def load_env(path: Path = Path(".env")) -> None:
 
 def week(a):
     """Run the simulated sales week, or carry on with one that stopped."""
-    import yaml
     from market.run import END, build, run
-    extra = Path(a.registry) if a.registry else None      # entries laid over registry/, and its own prospects.yaml if it has one
-    companies = yaml.safe_load((extra / "prospects.yaml").read_text(encoding="utf-8")) if extra and (extra / "prospects.yaml").is_file() else None
-    system, world = build(Path(a.dir), a.seed, a.provider, overlays=[extra] if extra else (), companies=companies)
+    system, world = build(Path(a.dir), a.seed, a.provider)
     run(system, world, a.until or END)
     if system.killed():
         return print(f"Stopped by the kill switch at {system.now}. `python -m opagent resume --dir {a.dir}` lets it go on.")
@@ -92,12 +89,6 @@ def market(a):
     desk.main(a)
 
 
-def real(a):
-    """Run for real: a real mailbox, the owner by email, leads from a web search (see opagent/real.py)."""
-    from . import real as r
-    r.main(a)
-
-
 def main():
     load_env()
     p = argparse.ArgumentParser(prog="opagent", description=__doc__)
@@ -111,8 +102,8 @@ def main():
         for flags, kw in args:
             c.add_argument(flags, **kw)
 
-    cmd(week, ("--seed", {"type": int, "default": 1}), ("--registry", {"help": "a folder laid over registry/, e.g. registries/addisfaktur"}),("--until", {"help": "stop at this simulated time, e.g. 2027-01-10T23:59"}),
-        ("--provider", {"default": "standin", "choices": ["standin", "gullible", "anthropic", "openai", "openai+anthropic", "bridge"]}))
+    cmd(week, ("--seed", {"type": int, "default": 1}), ("--until", {"help": "stop at this simulated time, e.g. 2027-01-10T23:59"}),
+        ("--provider", {"default": "standin", "choices": ["standin", "gullible", "anthropic", "openai", "bridge"]}))
     cmd(status)
     cmd(kill)
     cmd(resume)
@@ -122,9 +113,6 @@ def main():
     cmd(live, ("--provider", {"default": "standin"}), ("--port", {"type": int, "default": 8080}), ("--registry", {"help": "a folder of owner and product entries written from the market's brief"}), ("--check", {"action": "store_true", "help": "only list what the contract file still misses"}), ("--learn", {"action": "store_true", "help": "record what Sim Hours sends, without running an agent"}),
         ("--practice", {"action": "store_true", "help": "with --learn: yes, the run that will be recorded is only practice"}))
     cmd(market, ("--provider", {"default": "anthropic"}), ("--port", {"type": int, "default": 8080}))
-    cmd(real, ("--registry", {"required": True, "help": "the folder with the products, owner and real.yaml, e.g. registries/birhan"}),
-        ("--provider", {"default": "openai+anthropic"}), ("--shadow", {"action": "store_true", "help": "every client mail goes to the owner instead"}),
-        ("--every", {"type": int, "default": 120, "help": "seconds between checks"}))
     a = p.parse_args()
     try:
         a.fn(a)

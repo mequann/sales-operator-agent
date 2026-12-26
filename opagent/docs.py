@@ -194,6 +194,7 @@ def evals(folder: Path) -> str:
     c = measures["crash"]
     return "\n".join([HEAD + "# Eval results\n", f"Written from `summary.json` and `measures.json` in this folder. {summary['about']['seeds']} seeds. Responder: {summary['about']['responder']}.\n",
                       "## Each version on the whole month\n", table(head, row("months")), "## The current version with one fix switched off\n", table(head, row("guards")), "## One action at a time against the rules\n", table(head, row("rules")),
+                      "## The market desk's checks, before and after\n", "`d1` is the desk of the graded run that scored 78 and `d2` the one of the run that scored 100, both rebuilt by switching later fixes off. `d3` is the submitted desk.\n", table(head, row("desk")),
                       "## Killed at every kind of point, then restarted\n", f"{c['tried']} places tried, {c['died_and_restarted']} reached and killed there. Actions repeated: {c['actions_repeated']}. Actions lost: {c['actions_lost']}. Ended as the run that never died: {c['ended_the_same']}.\n",
                       table(["Point", "Times killed there"], c["died_by_point"].items()),
                       "## Kill switch\n", f"{measures['kill']['tries']} tries: median {measures['kill']['median_ms']} ms, slowest {measures['kill']['slowest_ms']} ms. {measures['kill']['note'].capitalize()}.\n",

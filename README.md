@@ -6,6 +6,18 @@ Python 3.10 or newer, no agent framework, one SQLite file.
 
 **What this copy shows and doesn't.** In the month and the evals a script (`opagent/standin.py`) stands in for the model, so those results are about the system around a model. The desk's runs use `claude-sonnet-5-6`; they are few, and `evidence/market/` holds their scores. Read `CLAIMS.md` before you trust a number.
 
+**Where to look first.** `EVIDENCE.md` shows, with file and line, the hand-offs between the agents, what entered their context, the restarts, every refusal, and the outside market before and after its fix. `CLAIMS.md` has each number with its file, the known gaps, and a note to the owner.
+
+| Question | Document | Raw files |
+|---|---|---|
+| Who does what, and why several agents? | `ARCHITECTURE.md` | `traces/cinderhill.jsonl`, `registry/`, `evals/results/measures.json` |
+| What does each agent see? | `CONTEXT.md` | `traces/*.jsonl` (type `step`), `traces/blocks.jsonl` |
+| What is remembered, and what happens after a crash? | `CONTEXT.md`, `CLAIMS.md` gap 9 | `memory/`, `traces/elmhurst.jsonl`, `traces/larkfield.jsonl`, `traces/market_received.jsonl` |
+| Do the fixes work? | `FAILURES.md`, `evals/results/SUMMARY.md` | `evals/results/*.jsonl` |
+| What may it do alone? | `AUTONOMY.md`, `RULES.md` | `traces/` |
+| How did it do outside? | `EVIDENCE.md`, section 6 | `evidence/market/runs.json` and the traces beside it |
+| What does it cost? | `RESULTS.md`, `EVIDENCE.md`, section 7 | the same |
+
 ## Start it
 
 ```bash
@@ -65,7 +77,7 @@ python3 -m opagent week --provider anthropic --dir runs/model
 
 ```bash
 python3 -m pytest -q                       # about two minutes
-python3 -m evals.run                       # three versions, each fix off one at a time, the five Sim Hours faults, 52 rule cases; three to six minutes
+python3 -m evals.run                       # three versions, each fix off one at a time, the five Sim Hours faults, 52 rule cases and the desk's checks; three to six minutes
 python3 -m evals.measure --only kill       # also: crash, generalist, screen
 ```
 
