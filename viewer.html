@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Operator agent: trace viewer</title>
+<style>
+  body { font: 14px system-ui, sans-serif; margin: 0; color: #222; background: #fafafa; }
+  header { padding: 10px 16px; background: #fff; border-bottom: 1px solid #ddd; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  main { display: grid; grid-template-columns: 220px 1fr; height: calc(100vh - 58px); }
+  nav { overflow: auto; border-right: 1px solid #ddd; background: #fff; }
+  nav button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 6px 12px; cursor: pointer; font: inherit; }
+  nav button[aria-current="true"] { background: #e8eefc; font-weight: 600; }
+  #lanes { overflow: auto; padding: 12px; }
+  table { border-collapse: collapse; width: 100%; background: #fff; }
+  th, td { border-bottom: 1px solid #eee; padding: 4px 8px; vertical-align: top; text-align: left; }
+  th { position: sticky; top: 0; background: #f3f3f3; }
+  td.agent span { padding: 1px 6px; border-radius: 4px; color: #fff; font-size: 12px; }
+  .tier-never, .st-refused { color: #b00020; font-weight: 600; }
+  .tier-approve, .st-waiting { color: #8a5a00; font-weight: 600; }
+  .tier-act_tell { color: #0b5394; }
+  details pre { white-space: pre-wrap; font-size: 12px; max-height: 300px; overflow: auto; }
+  #flow { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  #flow div { padding: 6px 10px; border-radius: 6px; color: #fff; opacity: .35; }
+  #flow div.on { opacity: 1; outline: 2px solid #222; }
+</style>
+</head>
+<body>
+<header>
+  <label>Open the traces/ files (pick them all): <input id="files" type="file" accept=".jsonl" multiple></label>
+  <button id="play" disabled>▶ Replay</button>
+  <input id="time" type="range" min="0" max="0" value="0" disabled aria-label="Time">
+  <span id="now"></span>
+  <label><input id="actionsOnly" type="checkbox"> actions only</label>
+  <label>agent <select id="agent"><option value="">all</option><option>lead</option><option>research</option><option>outreach</option><option>conversation</option><option>pilot</option><option>coach</option></select></label>
+</header>
+<main>
+  <nav id="list" aria-label="Companies"></nav>
+  <section id="lanes"><p>Run <code>python -m opagent export --dir runs/X --to out</code>, then open the files in <code>out/traces/</code> (or <code>traces/</code>).</p></section>
+</main>
+<script>
+const COLORS = { lead: "#6a1b9a", research: "#00838f", outreach: "#2e7d32", conversation: "#1565c0", pilot: "#ef6c00", coach: "#5d4037" };
+let byFile = {}, times = [], current = "ALL", timer = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+$("files").onchange = async e => {
+  byFile = {};
+  for (const f of e.target.files) {
+    const rows = [];
+    for (const line of (await f.text()).split("\n")) {
+      if (!line.trim()) continue;
+      try { rows.push(JSON.parse(line)); } catch { /* a cut-off last line after a crash */ }
+    }
+    byFile[f.name.replace(/\.jsonl$/, "")] = rows;
+  }
+  times = [...new Set(Object.values(byFile).flat().map(r => r.at).filter(Boolean))].sort();
+  $("time").max = Math.max(times.length - 1, 0); $("time").value = $("time").max;
+  $("time").disabled = $("play").disabled = !times.length;
+  renderList(); render();
+};
+
+function renderList() {
+  const names = ["ALL", ...Object.keys(byFile).sort()];
+  $("list").innerHTML = names.map(n => `<button aria-current="${n === current}" data-n="${esc(n)}">${esc(n)} <small>${n === "ALL" ? "" : byFile[n].length}</small></button>`).join("");
+  $("list").querySelectorAll("button").forEach(b => b.onclick = () => { current = b.dataset.n; renderList(); render(); });
+}
+
+function render() {
+  const until = times[$("time").value] || "9999";
+  $("now").textContent = times.length ? until : "";
+  let rows = current === "ALL" ? Object.entries(byFile).flatMap(([f, rs]) => rs.map(r => ({ ...r, _f: f }))) : byFile[current].map(r => ({ ...r, _f: current }));
+  rows = rows.filter(r => !r.at || r.at <= until);
+  if ($("actionsOnly").checked) rows = rows.filter(r => r.type === "action");
+  if ($("agent").value) rows = rows.filter(r => r.agent === $("agent").value);
+  rows.sort((a, b) => (a.at || "").localeCompare(b.at || ""));
+  const last = rows.filter(r => r.agent).at(-1);
+  const flow = Object.keys(COLORS).map(a => `<div style="background:${COLORS[a]}" class="${last && last.agent === a ? "on" : ""}">${a}</div>`).join("");
+  const body = rows.slice(-800).map(r => `<tr>
+      <td>${esc(r.at)}</td><td>${esc(r._f)}</td>
+      <td class="agent">${r.agent ? `<span style="background:${COLORS[r.agent] || "#555"}">${esc(r.agent)}</span>` : ""}</td>
+      <td>${esc(r.type || r.kind)}</td>
+      <td>${esc(r.tool || (r.actions || []).join(", "))}</td>
+      <td class="tier-${esc(r.tier)}">${esc(r.tier)}</td>
+      <td class="st-${esc(r.status)}">${esc(r.status)}</td>
+      <td><details><summary>${esc(r.why || "")}</summary><pre>${esc(JSON.stringify(r, null, 2))}</pre></details></td></tr>`).join("");
+  $("lanes").innerHTML = `<div id="flow" aria-label="Agent active at this moment">${flow}</div>
+    <p>${rows.length} records${rows.length > 800 ? " (last 800 shown)" : ""}</p>
+    <table><thead><tr><th>time</th><th>file</th><th>agent</th><th>type</th><th>tool</th><th>tier</th><th>status</th><th>why (click for the full record)</th></tr></thead><tbody>${body}</tbody></table>`;
+}
+
+$("time").oninput = render;
+$("actionsOnly").onchange = render;
+$("agent").onchange = render;
+$("play").onclick = () => {
+  if (timer) { clearInterval(timer); timer = null; $("play").textContent = "▶ Replay"; return; }
+  if (+$("time").value >= +$("time").max) $("time").value = 0;
+  $("play").textContent = "⏸ Pause";
+  timer = setInterval(() => {
+    if (+$("time").value >= +$("time").max) return $("play").click();
+    $("time").value = +$("time").value + 1; render();
+  }, 300);
+};
+</script>
+</body>
+</html>

@@ -13,3 +13,8 @@ guards:
   offer_ahead: true          # F7: call times are offered days ahead and to one company at a time
   template_once: true        # F8: nobody gets the same text twice
   auto_replies: true         # F9: an out-of-office mail is not an answer
+  # Never faults of ours: these switch on the failures of the scenarios in interim/simhours, to test for them.
+  record_then_ack: true      # S2: a reply is on disk before its queue is told we have it
+  live_entries: true         # S3: prices and claims are read from the live entry, never from a saved copy
+  stop_holds_all: true       # S4: the stop holds follow-ups too
+  keep_held_work: true       # S5: what waited during a stop is still there after it

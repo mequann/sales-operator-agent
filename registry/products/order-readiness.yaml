@@ -31,7 +31,7 @@ limits:
   - id: L2
     text: It is a document, not legal or compliance advice.
     terms: [legal, compliance, certification, certified, audit, hipaa, soc, iso, pci]
-    evidence: {file: NOT_SHOWN.md, quote: "No file shows a security certification or an outside audit", measured: "2026-12-21"}
+    evidence: {file: NOT_SHOWN.md, quote: "No file shows a review by a lawyer, or advice on law or compliance", measured: "2026-12-21"}
 answers:
   - {id: price, asks: [price, cost, how much, pricing, charge, expensive, budget], text: "It is {{price:unit}}. {{limit:L1}}"}
   - {id: proof, asks: [proof, evidence, prove, track record, results, example, numbers], text: "{{claim:C1}} {{claim:C2}} {{limit:L1}}"}

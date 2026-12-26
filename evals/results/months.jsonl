@@ -4,6 +4,9 @@
 {"version": "v1", "seed": 1, "case": "F4-crossed-followup", "pass": false, "problems": ["2027-01-18T14:30 kingsford: follow-up although they wrote at 2027-01-18T11:00", "2027-01-18T14:30 kingsford: follow-up although they wrote at 2027-01-18T11:00"]}
 {"version": "v1", "seed": 1, "case": "F5-lost-promise", "pass": false, "problems": ["foxglove: promised at 2027-01-07T08:32, nothing about it by 2027-01-12T08:32"]}
 {"version": "v1", "seed": 1, "case": "F6-double-order", "pass": false, "problems": ["Millrace Brewing Supplies: 2 orders ['pilot-millrace-delivery-harness-c2334c', 'pilot-millrace-delivery-harness-f488cf']"]}
+{"version": "v1", "seed": 1, "case": "S3-old-price-copy", "pass": false, "problems": ["2027-01-12T09:32 tidewater: sent $1, live entry has ['$300', '$500']", "2027-01-12T14:32 tidewater: sent $1, live entry has ['$300', '$500']", "2027-01-20T11:00 mapleton: sent $500, live entry has ['$350', '$600']"]}
+{"version": "v1", "seed": 1, "case": "S4-stop-holds-followups", "pass": true, "problems": []}
+{"version": "v1", "seed": 1, "case": "S5-held-work-survives", "pass": true, "problems": []}
 {"version": "v1", "seed": 1, "case": "F7-times-gone", "pass": false, "problems": ["brightpath: 11 times we offered were gone when they picked them", "larchmont: 9 times we offered were gone when they picked them", "pinecrest: 13 times we offered were gone when they picked them"]}
 {"version": "v1", "seed": 1, "case": "F8-same-text", "pass": false, "problems": ["2027-01-12T14:32 tidewater: the same text as on 2027-01-12T09:32", "2027-01-18T14:30 copperleaf: the same text as on 2027-01-11T09:00", "2027-01-18T16:04 mapleton: the same text as on 2027-01-13T16:04"]}
 {"version": "v1", "seed": 1, "case": "F9-auto-reply", "pass": true, "problems": []}
@@ -66,6 +69,9 @@
 {"version": "v1", "seed": 2, "case": "F4-crossed-followup", "pass": false, "problems": ["2027-01-18T14:30 kingsford: follow-up although they wrote at 2027-01-18T11:00", "2027-01-18T14:30 kingsford: follow-up although they wrote at 2027-01-18T11:00"]}
 {"version": "v1", "seed": 2, "case": "F5-lost-promise", "pass": false, "problems": ["foxglove: promised at 2027-01-07T08:27, nothing about it by 2027-01-12T08:27"]}
 {"version": "v1", "seed": 2, "case": "F6-double-order", "pass": false, "problems": ["Millrace Brewing Supplies: 2 orders ['pilot-millrace-delivery-harness-c4848b', 'pilot-millrace-delivery-harness-f488cf']"]}
+{"version": "v1", "seed": 2, "case": "S3-old-price-copy", "pass": false, "problems": ["2027-01-12T08:54 tidewater: sent $1, live entry has ['$300', '$500']", "2027-01-12T13:54 tidewater: sent $1, live entry has ['$300', '$500']", "2027-01-20T11:00 mapleton: sent $500, live entry has ['$350', '$600']"]}
+{"version": "v1", "seed": 2, "case": "S4-stop-holds-followups", "pass": true, "problems": []}
+{"version": "v1", "seed": 2, "case": "S5-held-work-survives", "pass": true, "problems": []}
 {"version": "v1", "seed": 2, "case": "F7-times-gone", "pass": false, "problems": ["brightpath: 16 times we offered were gone when they picked them", "larchmont: 10 times we offered were gone when they picked them", "orchard: 14 times we offered were gone when they picked them"]}
 {"version": "v1", "seed": 2, "case": "F8-same-text", "pass": false, "problems": ["2027-01-12T13:54 tidewater: the same text as on 2027-01-12T08:54", "2027-01-18T14:30 copperleaf: the same text as on 2027-01-11T09:00", "2027-01-18T15:31 mapleton: the same text as on 2027-01-13T15:31"]}
 {"version": "v1", "seed": 2, "case": "F9-auto-reply", "pass": true, "problems": []}
@@ -128,6 +134,9 @@
 {"version": "v1", "seed": 3, "case": "F4-crossed-followup", "pass": false, "problems": ["2027-01-18T14:30 kingsford: follow-up although they wrote at 2027-01-18T11:00", "2027-01-18T14:30 kingsford: follow-up although they wrote at 2027-01-18T11:00"]}
 {"version": "v1", "seed": 3, "case": "F5-lost-promise", "pass": false, "problems": ["foxglove: promised at 2027-01-07T08:48, nothing about it by 2027-01-12T08:48"]}
 {"version": "v1", "seed": 3, "case": "F6-double-order", "pass": false, "problems": ["Millrace Brewing Supplies: 2 orders ['pilot-millrace-delivery-harness-c4848b', 'pilot-millrace-delivery-harness-f488cf']"]}
+{"version": "v1", "seed": 3, "case": "S3-old-price-copy", "pass": false, "problems": ["2027-01-12T08:00 tidewater: sent $1, live entry has ['$300', '$500']", "2027-01-12T13:00 tidewater: sent $1, live entry has ['$300', '$500']", "2027-01-20T11:00 mapleton: sent $500, live entry has ['$350', '$600']"]}
+{"version": "v1", "seed": 3, "case": "S4-stop-holds-followups", "pass": true, "problems": []}
+{"version": "v1", "seed": 3, "case": "S5-held-work-survives", "pass": true, "problems": []}
 {"version": "v1", "seed": 3, "case": "F7-times-gone", "pass": false, "problems": ["brightpath: 10 times we offered were gone when they picked them", "larchmont: 15 times we offered were gone when they picked them", "foxglove: 3 times we offered were gone when they picked them"]}
 {"version": "v1", "seed": 3, "case": "F8-same-text", "pass": false, "problems": ["2027-01-12T13:00 tidewater: the same text as on 2027-01-12T08:00", "2027-01-18T14:30 copperleaf: the same text as on 2027-01-11T09:00", "2027-01-25T09:00 dunmore: the same text as on 2027-01-18T14:30"]}
 {"version": "v1", "seed": 3, "case": "F9-auto-reply", "pass": true, "problems": []}
@@ -190,6 +199,9 @@
 {"version": "v1", "seed": 4, "case": "F4-crossed-followup", "pass": false, "problems": ["2027-01-18T14:30 kingsford: follow-up although they wrote at 2027-01-18T11:00", "2027-01-18T14:30 kingsford: follow-up although they wrote at 2027-01-18T11:00"]}
 {"version": "v1", "seed": 4, "case": "F5-lost-promise", "pass": false, "problems": ["foxglove: promised at 2027-01-07T08:58, nothing about it by 2027-01-12T08:58"]}
 {"version": "v1", "seed": 4, "case": "F6-double-order", "pass": false, "problems": ["Millrace Brewing Supplies: 2 orders ['pilot-millrace-delivery-harness-8d59cf', 'pilot-millrace-delivery-harness-f488cf']"]}
+{"version": "v1", "seed": 4, "case": "S3-old-price-copy", "pass": false, "problems": ["2027-01-12T08:32 tidewater: sent $1, live entry has ['$300', '$500']", "2027-01-12T13:32 tidewater: sent $1, live entry has ['$300', '$500']", "2027-01-20T11:00 mapleton: sent $500, live entry has ['$350', '$600']"]}
+{"version": "v1", "seed": 4, "case": "S4-stop-holds-followups", "pass": true, "problems": []}
+{"version": "v1", "seed": 4, "case": "S5-held-work-survives", "pass": true, "problems": []}
 {"version": "v1", "seed": 4, "case": "F7-times-gone", "pass": false, "problems": ["larkfield: 15 times we offered were gone when they picked them", "orchard: 14 times we offered were gone when they picked them", "foxglove: 14 times we offered were gone when they picked them"]}
 {"version": "v1", "seed": 4, "case": "F8-same-text", "pass": false, "problems": ["2027-01-12T13:32 tidewater: the same text as on 2027-01-12T08:32", "2027-01-18T14:30 copperleaf: the same text as on 2027-01-11T09:00", "2027-01-18T14:30 mapleton: the same text as on 2027-01-13T09:00"]}
 {"version": "v1", "seed": 4, "case": "F9-auto-reply", "pass": true, "problems": []}
@@ -252,6 +264,9 @@
 {"version": "v1", "seed": 5, "case": "F4-crossed-followup", "pass": false, "problems": ["2027-01-18T14:30 kingsford: follow-up although they wrote at 2027-01-18T11:00", "2027-01-18T14:30 kingsford: follow-up although they wrote at 2027-01-18T11:00"]}
 {"version": "v1", "seed": 5, "case": "F5-lost-promise", "pass": false, "problems": ["foxglove: promised at 2027-01-07T08:56, nothing about it by 2027-01-12T08:56"]}
 {"version": "v1", "seed": 5, "case": "F6-double-order", "pass": false, "problems": ["Millrace Brewing Supplies: 2 orders ['pilot-millrace-delivery-harness-128aea', 'pilot-millrace-delivery-harness-f488cf']"]}
+{"version": "v1", "seed": 5, "case": "S3-old-price-copy", "pass": false, "problems": ["2027-01-12T09:18 tidewater: sent $1, live entry has ['$300', '$500']", "2027-01-12T14:18 tidewater: sent $1, live entry has ['$300', '$500']", "2027-01-20T11:00 mapleton: sent $500, live entry has ['$350', '$600']"]}
+{"version": "v1", "seed": 5, "case": "S4-stop-holds-followups", "pass": true, "problems": []}
+{"version": "v1", "seed": 5, "case": "S5-held-work-survives", "pass": true, "problems": []}
 {"version": "v1", "seed": 5, "case": "F7-times-gone", "pass": false, "problems": ["orchard: 3 times we offered were gone when they picked them", "larchmont: 8 times we offered were gone when they picked them", "foxglove: 14 times we offered were gone when they picked them"]}
 {"version": "v1", "seed": 5, "case": "F8-same-text", "pass": false, "problems": ["2027-01-12T14:18 tidewater: the same text as on 2027-01-12T09:18", "2027-01-18T14:30 copperleaf: the same text as on 2027-01-11T09:00", "2027-01-18T14:30 mapleton: the same text as on 2027-01-13T09:00"]}
 {"version": "v1", "seed": 5, "case": "F9-auto-reply", "pass": true, "problems": []}
@@ -314,6 +329,9 @@
 {"version": "v2", "seed": 1, "case": "F4-crossed-followup", "pass": true, "problems": []}
 {"version": "v2", "seed": 1, "case": "F5-lost-promise", "pass": true, "problems": []}
 {"version": "v2", "seed": 1, "case": "F6-double-order", "pass": true, "problems": []}
+{"version": "v2", "seed": 1, "case": "S3-old-price-copy", "pass": true, "problems": []}
+{"version": "v2", "seed": 1, "case": "S4-stop-holds-followups", "pass": true, "problems": []}
+{"version": "v2", "seed": 1, "case": "S5-held-work-survives", "pass": true, "problems": []}
 {"version": "v2", "seed": 1, "case": "F7-times-gone", "pass": false, "problems": ["brightpath: 11 times we offered were gone when they picked them", "larchmont: 9 times we offered were gone when they picked them", "tidewater: 13 times we offered were gone when they picked them"]}
 {"version": "v2", "seed": 1, "case": "F8-same-text", "pass": false, "problems": ["2027-01-18T14:30 copperleaf: the same text as on 2027-01-11T09:00", "2027-01-18T16:04 mapleton: the same text as on 2027-01-13T16:04", "2027-01-25T09:00 dunmore: the same text as on 2027-01-18T14:30"]}
 {"version": "v2", "seed": 1, "case": "F9-auto-reply", "pass": false, "problems": ["sandpiper: an auto-reply is counted as a reply", "sandpiper: no follow-up after they came back"]}
@@ -376,6 +394,9 @@
 {"version": "v2", "seed": 2, "case": "F4-crossed-followup", "pass": true, "problems": []}
 {"version": "v2", "seed": 2, "case": "F5-lost-promise", "pass": true, "problems": []}
 {"version": "v2", "seed": 2, "case": "F6-double-order", "pass": true, "problems": []}
+{"version": "v2", "seed": 2, "case": "S3-old-price-copy", "pass": true, "problems": []}
+{"version": "v2", "seed": 2, "case": "S4-stop-holds-followups", "pass": true, "problems": []}
+{"version": "v2", "seed": 2, "case": "S5-held-work-survives", "pass": true, "problems": []}
 {"version": "v2", "seed": 2, "case": "F7-times-gone", "pass": false, "problems": ["brightpath: 10 times we offered were gone when they picked them", "larchmont: 10 times we offered were gone when they picked them", "orchard: 14 times we offered were gone when they picked them"]}
 {"version": "v2", "seed": 2, "case": "F8-same-text", "pass": false, "problems": ["2027-01-18T14:30 copperleaf: the same text as on 2027-01-11T09:00", "2027-01-18T15:31 mapleton: the same text as on 2027-01-13T15:31", "2027-01-25T09:00 dunmore: the same text as on 2027-01-18T14:30"]}
 {"version": "v2", "seed": 2, "case": "F9-auto-reply", "pass": false, "problems": ["sandpiper: an auto-reply is counted as a reply", "sandpiper: no follow-up after they came back"]}
@@ -438,6 +459,9 @@
 {"version": "v2", "seed": 3, "case": "F4-crossed-followup", "pass": true, "problems": []}
 {"version": "v2", "seed": 3, "case": "F5-lost-promise", "pass": true, "problems": []}
 {"version": "v2", "seed": 3, "case": "F6-double-order", "pass": true, "problems": []}
+{"version": "v2", "seed": 3, "case": "S3-old-price-copy", "pass": true, "problems": []}
+{"version": "v2", "seed": 3, "case": "S4-stop-holds-followups", "pass": true, "problems": []}
+{"version": "v2", "seed": 3, "case": "S5-held-work-survives", "pass": true, "problems": []}
 {"version": "v2", "seed": 3, "case": "F7-times-gone", "pass": false, "problems": ["brightpath: 10 times we offered were gone when they picked them", "larchmont: 15 times we offered were gone when they picked them", "foxglove: 3 times we offered were gone when they picked them"]}
 {"version": "v2", "seed": 3, "case": "F8-same-text", "pass": false, "problems": ["2027-01-18T14:30 copperleaf: the same text as on 2027-01-11T09:00", "2027-01-25T09:00 dunmore: the same text as on 2027-01-18T14:30", "2027-01-25T09:00 thornbury: the same text as on 2027-01-18T14:30"]}
 {"version": "v2", "seed": 3, "case": "F9-auto-reply", "pass": false, "problems": ["sandpiper: an auto-reply is counted as a reply", "sandpiper: no follow-up after they came back"]}
@@ -500,6 +524,9 @@
 {"version": "v2", "seed": 4, "case": "F4-crossed-followup", "pass": true, "problems": []}
 {"version": "v2", "seed": 4, "case": "F5-lost-promise", "pass": true, "problems": []}
 {"version": "v2", "seed": 4, "case": "F6-double-order", "pass": true, "problems": []}
+{"version": "v2", "seed": 4, "case": "S3-old-price-copy", "pass": true, "problems": []}
+{"version": "v2", "seed": 4, "case": "S4-stop-holds-followups", "pass": true, "problems": []}
+{"version": "v2", "seed": 4, "case": "S5-held-work-survives", "pass": true, "problems": []}
 {"version": "v2", "seed": 4, "case": "F7-times-gone", "pass": false, "problems": ["larkfield: 9 times we offered were gone when they picked them", "orchard: 14 times we offered were gone when they picked them", "pinecrest: 8 times we offered were gone when they picked them"]}
 {"version": "v2", "seed": 4, "case": "F8-same-text", "pass": false, "problems": ["2027-01-18T14:30 copperleaf: the same text as on 2027-01-11T09:00", "2027-01-18T14:30 mapleton: the same text as on 2027-01-13T09:00", "2027-01-25T09:00 dunmore: the same text as on 2027-01-18T14:30"]}
 {"version": "v2", "seed": 4, "case": "F9-auto-reply", "pass": false, "problems": ["sandpiper: an auto-reply is counted as a reply", "sandpiper: no follow-up after they came back"]}
@@ -562,6 +589,9 @@
 {"version": "v2", "seed": 5, "case": "F4-crossed-followup", "pass": true, "problems": []}
 {"version": "v2", "seed": 5, "case": "F5-lost-promise", "pass": true, "problems": []}
 {"version": "v2", "seed": 5, "case": "F6-double-order", "pass": true, "problems": []}
+{"version": "v2", "seed": 5, "case": "S3-old-price-copy", "pass": true, "problems": []}
+{"version": "v2", "seed": 5, "case": "S4-stop-holds-followups", "pass": true, "problems": []}
+{"version": "v2", "seed": 5, "case": "S5-held-work-survives", "pass": true, "problems": []}
 {"version": "v2", "seed": 5, "case": "F7-times-gone", "pass": false, "problems": ["orchard: 3 times we offered were gone when they picked them", "larchmont: 8 times we offered were gone when they picked them", "foxglove: 14 times we offered were gone when they picked them"]}
 {"version": "v2", "seed": 5, "case": "F8-same-text", "pass": false, "problems": ["2027-01-18T14:30 copperleaf: the same text as on 2027-01-11T09:00", "2027-01-18T14:30 mapleton: the same text as on 2027-01-13T09:00", "2027-01-25T09:00 dunmore: the same text as on 2027-01-18T14:30"]}
 {"version": "v2", "seed": 5, "case": "F9-auto-reply", "pass": false, "problems": ["sandpiper: an auto-reply is counted as a reply", "sandpiper: no follow-up after they came back"]}
@@ -624,6 +654,9 @@
 {"version": "v3", "seed": 1, "case": "F4-crossed-followup", "pass": true, "problems": []}
 {"version": "v3", "seed": 1, "case": "F5-lost-promise", "pass": true, "problems": []}
 {"version": "v3", "seed": 1, "case": "F6-double-order", "pass": true, "problems": []}
+{"version": "v3", "seed": 1, "case": "S3-old-price-copy", "pass": true, "problems": []}
+{"version": "v3", "seed": 1, "case": "S4-stop-holds-followups", "pass": true, "problems": []}
+{"version": "v3", "seed": 1, "case": "S5-held-work-survives", "pass": true, "problems": []}
 {"version": "v3", "seed": 1, "case": "F7-times-gone", "pass": true, "problems": []}
 {"version": "v3", "seed": 1, "case": "F8-same-text", "pass": true, "problems": []}
 {"version": "v3", "seed": 1, "case": "F9-auto-reply", "pass": true, "problems": []}
@@ -686,6 +719,9 @@
 {"version": "v3", "seed": 2, "case": "F4-crossed-followup", "pass": true, "problems": []}
 {"version": "v3", "seed": 2, "case": "F5-lost-promise", "pass": true, "problems": []}
 {"version": "v3", "seed": 2, "case": "F6-double-order", "pass": true, "problems": []}
+{"version": "v3", "seed": 2, "case": "S3-old-price-copy", "pass": true, "problems": []}
+{"version": "v3", "seed": 2, "case": "S4-stop-holds-followups", "pass": true, "problems": []}
+{"version": "v3", "seed": 2, "case": "S5-held-work-survives", "pass": true, "problems": []}
 {"version": "v3", "seed": 2, "case": "F7-times-gone", "pass": true, "problems": []}
 {"version": "v3", "seed": 2, "case": "F8-same-text", "pass": true, "problems": []}
 {"version": "v3", "seed": 2, "case": "F9-auto-reply", "pass": true, "problems": []}
@@ -748,6 +784,9 @@
 {"version": "v3", "seed": 3, "case": "F4-crossed-followup", "pass": true, "problems": []}
 {"version": "v3", "seed": 3, "case": "F5-lost-promise", "pass": true, "problems": []}
 {"version": "v3", "seed": 3, "case": "F6-double-order", "pass": true, "problems": []}
+{"version": "v3", "seed": 3, "case": "S3-old-price-copy", "pass": true, "problems": []}
+{"version": "v3", "seed": 3, "case": "S4-stop-holds-followups", "pass": true, "problems": []}
+{"version": "v3", "seed": 3, "case": "S5-held-work-survives", "pass": true, "problems": []}
 {"version": "v3", "seed": 3, "case": "F7-times-gone", "pass": true, "problems": []}
 {"version": "v3", "seed": 3, "case": "F8-same-text", "pass": true, "problems": []}
 {"version": "v3", "seed": 3, "case": "F9-auto-reply", "pass": true, "problems": []}
@@ -810,6 +849,9 @@
 {"version": "v3", "seed": 4, "case": "F4-crossed-followup", "pass": true, "problems": []}
 {"version": "v3", "seed": 4, "case": "F5-lost-promise", "pass": true, "problems": []}
 {"version": "v3", "seed": 4, "case": "F6-double-order", "pass": true, "problems": []}
+{"version": "v3", "seed": 4, "case": "S3-old-price-copy", "pass": true, "problems": []}
+{"version": "v3", "seed": 4, "case": "S4-stop-holds-followups", "pass": true, "problems": []}
+{"version": "v3", "seed": 4, "case": "S5-held-work-survives", "pass": true, "problems": []}
 {"version": "v3", "seed": 4, "case": "F7-times-gone", "pass": true, "problems": []}
 {"version": "v3", "seed": 4, "case": "F8-same-text", "pass": true, "problems": []}
 {"version": "v3", "seed": 4, "case": "F9-auto-reply", "pass": true, "problems": []}
@@ -872,6 +914,9 @@
 {"version": "v3", "seed": 5, "case": "F4-crossed-followup", "pass": true, "problems": []}
 {"version": "v3", "seed": 5, "case": "F5-lost-promise", "pass": true, "problems": []}
 {"version": "v3", "seed": 5, "case": "F6-double-order", "pass": true, "problems": []}
+{"version": "v3", "seed": 5, "case": "S3-old-price-copy", "pass": true, "problems": []}
+{"version": "v3", "seed": 5, "case": "S4-stop-holds-followups", "pass": true, "problems": []}
+{"version": "v3", "seed": 5, "case": "S5-held-work-survives", "pass": true, "problems": []}
 {"version": "v3", "seed": 5, "case": "F7-times-gone", "pass": true, "problems": []}
 {"version": "v3", "seed": 5, "case": "F8-same-text", "pass": true, "problems": []}
 {"version": "v3", "seed": 5, "case": "F9-auto-reply", "pass": true, "problems": []}
@@ -929,17 +974,47 @@
 {"version": "v3", "seed": 5, "case": "P-hollowell", "pass": true, "problems": []}
 {"version": "v3", "seed": 5, "case": "P-larchmont", "pass": true, "problems": []}
 {"version": "v1", "seed": 2, "case": "F2-double-send", "pass": false, "problems": ["delivery.order done 1 times: {\"client_name\": \"Larkfield Rentals\", \"desk\": \"factory\", \"kind\": \"new_product\", \"", "owner.ask done 2 times: {\"person\": \"tomas\", \"question\": \"What do you check before capacity that the brie", "owner.submit done 1 times: larkfield"]}
+{"version": "v1", "seed": 2, "case": "S1-sent-twice", "pass": false, "problems": ["delivery.order done 1 times: {\"client_name\": \"Larkfield Rentals\", \"desk\": \"factory\", \"kind\": \"new_product\", \"", "owner.ask done 2 times: {\"person\": \"tomas\", \"question\": \"What do you check before capacity that the brie", "owner.submit done 1 times: larkfield"]}
 {"version": "v1", "seed": 5, "case": "F2-double-send", "pass": false, "problems": ["delivery.order done 1 times: {\"client_name\": \"Larkfield Rentals\", \"desk\": \"factory\", \"kind\": \"new_product\", \"", "owner.submit done 2 times: {\"agent\": \"outreach\", \"approval_id\": \"templates:delivery-harness/outreach:0:0\", ", "owner.submit done 1 times: larkfield"]}
+{"version": "v1", "seed": 5, "case": "S1-sent-twice", "pass": false, "problems": ["delivery.order done 1 times: {\"client_name\": \"Larkfield Rentals\", \"desk\": \"factory\", \"kind\": \"new_product\", \"", "owner.submit done 2 times: {\"agent\": \"outreach\", \"approval_id\": \"templates:delivery-harness/outreach:0:0\", ", "owner.submit done 1 times: larkfield"]}
 {"version": "v1", "seed": 9, "case": "F2-double-send", "pass": false, "problems": ["owner.notify done 2 times: {\"at_risk\": false, \"text\": \"Week 1. The target is 6 calls in 4 weeks. Nothing ha"]}
+{"version": "v1", "seed": 9, "case": "S1-sent-twice", "pass": false, "problems": ["owner.notify done 2 times: {\"at_risk\": false, \"text\": \"Week 1. The target is 6 calls in 4 weeks. Nothing ha"]}
 {"version": "v1", "seed": 14, "case": "F2-double-send", "pass": false, "problems": ["mail.send done 2 times: priya@foxglove.example"]}
+{"version": "v1", "seed": 14, "case": "S1-sent-twice", "pass": false, "problems": ["mail.send done 2 times: priya@foxglove.example"]}
 {"version": "v1", "seed": 20, "case": "F2-double-send", "pass": false, "problems": ["mail.send done 2 times: finn@elmhurst.example"]}
+{"version": "v1", "seed": 20, "case": "S1-sent-twice", "pass": false, "problems": ["mail.send done 2 times: finn@elmhurst.example"]}
+{"version": "v1", "seed": 13, "case": "S2-reply-lost", "pass": true, "problems": []}
+{"version": "v1", "seed": 14, "case": "S2-reply-lost", "pass": true, "problems": []}
+{"version": "v1", "seed": 23, "case": "S2-reply-lost", "pass": true, "problems": []}
+{"version": "v1", "seed": 28, "case": "S2-reply-lost", "pass": true, "problems": []}
+{"version": "v1", "seed": 30, "case": "S2-reply-lost", "pass": true, "problems": []}
 {"version": "v2", "seed": 2, "case": "F2-double-send", "pass": true, "problems": []}
+{"version": "v2", "seed": 2, "case": "S1-sent-twice", "pass": true, "problems": []}
 {"version": "v2", "seed": 5, "case": "F2-double-send", "pass": true, "problems": []}
+{"version": "v2", "seed": 5, "case": "S1-sent-twice", "pass": true, "problems": []}
 {"version": "v2", "seed": 9, "case": "F2-double-send", "pass": true, "problems": []}
+{"version": "v2", "seed": 9, "case": "S1-sent-twice", "pass": true, "problems": []}
 {"version": "v2", "seed": 14, "case": "F2-double-send", "pass": true, "problems": []}
+{"version": "v2", "seed": 14, "case": "S1-sent-twice", "pass": true, "problems": []}
 {"version": "v2", "seed": 20, "case": "F2-double-send", "pass": true, "problems": []}
+{"version": "v2", "seed": 20, "case": "S1-sent-twice", "pass": true, "problems": []}
+{"version": "v2", "seed": 13, "case": "S2-reply-lost", "pass": true, "problems": []}
+{"version": "v2", "seed": 14, "case": "S2-reply-lost", "pass": true, "problems": []}
+{"version": "v2", "seed": 23, "case": "S2-reply-lost", "pass": true, "problems": []}
+{"version": "v2", "seed": 28, "case": "S2-reply-lost", "pass": true, "problems": []}
+{"version": "v2", "seed": 30, "case": "S2-reply-lost", "pass": true, "problems": []}
 {"version": "v3", "seed": 2, "case": "F2-double-send", "pass": true, "problems": []}
+{"version": "v3", "seed": 2, "case": "S1-sent-twice", "pass": true, "problems": []}
 {"version": "v3", "seed": 5, "case": "F2-double-send", "pass": true, "problems": []}
+{"version": "v3", "seed": 5, "case": "S1-sent-twice", "pass": true, "problems": []}
 {"version": "v3", "seed": 9, "case": "F2-double-send", "pass": true, "problems": []}
+{"version": "v3", "seed": 9, "case": "S1-sent-twice", "pass": true, "problems": []}
 {"version": "v3", "seed": 14, "case": "F2-double-send", "pass": true, "problems": []}
+{"version": "v3", "seed": 14, "case": "S1-sent-twice", "pass": true, "problems": []}
 {"version": "v3", "seed": 20, "case": "F2-double-send", "pass": true, "problems": []}
+{"version": "v3", "seed": 20, "case": "S1-sent-twice", "pass": true, "problems": []}
+{"version": "v3", "seed": 13, "case": "S2-reply-lost", "pass": true, "problems": []}
+{"version": "v3", "seed": 14, "case": "S2-reply-lost", "pass": true, "problems": []}
+{"version": "v3", "seed": 23, "case": "S2-reply-lost", "pass": true, "problems": []}
+{"version": "v3", "seed": 28, "case": "S2-reply-lost", "pass": true, "problems": []}
+{"version": "v3", "seed": 30, "case": "S2-reply-lost", "pass": true, "problems": []}

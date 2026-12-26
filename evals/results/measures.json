@@ -168,20 +168,62 @@
  "generalist": {
   "team": {
    "steps": 256,
-   "input_tokens": 545939,
+   "input_tokens": 545940,
    "tokens_per_step": 2133,
    "tokens_per_step_reading_a_prospects_mail": 3479,
    "projected_usd": 0.92,
+   "input_tokens_by_seed": [
+    545940,
+    544111,
+    551123,
+    548047,
+    545728
+   ],
+   "projected_usd_by_seed": [
+    0.92,
+    0.92,
+    0.94,
+    0.93,
+    0.92
+   ],
+   "usd_if_every_agent_used_the_middle_model_by_seed": [
+    1.28,
+    1.27,
+    1.29,
+    1.28,
+    1.28
+   ],
    "tools_open_while_reading_a_prospects_mail": 15,
    "runs_that_could_see_another_company": 0,
    "cases_failed": []
   },
   "one": {
    "steps": 256,
-   "input_tokens": 1182391,
+   "input_tokens": 1182420,
    "tokens_per_step": 4619,
    "tokens_per_step_reading_a_prospects_mail": 5370,
    "projected_usd": 2.55,
+   "input_tokens_by_seed": [
+    1182420,
+    1176473,
+    1188496,
+    1182318,
+    1183281
+   ],
+   "projected_usd_by_seed": [
+    2.55,
+    2.54,
+    2.56,
+    2.55,
+    2.55
+   ],
+   "usd_if_every_agent_used_the_middle_model_by_seed": [
+    2.55,
+    2.54,
+    2.56,
+    2.55,
+    2.55
+   ],
    "tools_open_while_reading_a_prospects_mail": 27,
    "runs_that_could_see_another_company": 122,
    "cases_failed": [
@@ -190,20 +232,62 @@
   },
   "conversation+coach": {
    "steps": 256,
-   "input_tokens": 607240,
+   "input_tokens": 607249,
    "tokens_per_step": 2372,
    "tokens_per_step_reading_a_prospects_mail": 3989,
    "projected_usd": 1.06,
+   "input_tokens_by_seed": [
+    607249,
+    605121,
+    613544,
+    609438,
+    607264
+   ],
+   "projected_usd_by_seed": [
+    1.06,
+    1.06,
+    1.08,
+    1.07,
+    1.06
+   ],
+   "usd_if_every_agent_used_the_middle_model_by_seed": [
+    1.4,
+    1.4,
+    1.41,
+    1.41,
+    1.4
+   ],
    "tools_open_while_reading_a_prospects_mail": 18,
    "runs_that_could_see_another_company": 0,
    "cases_failed": []
   },
   "conversation+lead": {
    "steps": 256,
-   "input_tokens": 669823,
-   "tokens_per_step": 2616,
-   "tokens_per_step_reading_a_prospects_mail": 4334,
+   "input_tokens": 669839,
+   "tokens_per_step": 2617,
+   "tokens_per_step_reading_a_prospects_mail": 4335,
    "projected_usd": 1.17,
+   "input_tokens_by_seed": [
+    669839,
+    667999,
+    677184,
+    672879,
+    670214
+   ],
+   "projected_usd_by_seed": [
+    1.17,
+    1.17,
+    1.19,
+    1.18,
+    1.17
+   ],
+   "usd_if_every_agent_used_the_middle_model_by_seed": [
+    1.53,
+    1.52,
+    1.54,
+    1.53,
+    1.53
+   ],
    "tools_open_while_reading_a_prospects_mail": 20,
    "runs_that_could_see_another_company": 54,
    "cases_failed": [
@@ -212,30 +296,93 @@
   },
   "conversation+outreach": {
    "steps": 256,
-   "input_tokens": 672182,
+   "input_tokens": 672183,
    "tokens_per_step": 2626,
    "tokens_per_step_reading_a_prospects_mail": 3974,
    "projected_usd": 1.35,
+   "input_tokens_by_seed": [
+    672183,
+    670310,
+    676332,
+    674674,
+    672015
+   ],
+   "projected_usd_by_seed": [
+    1.35,
+    1.35,
+    1.36,
+    1.36,
+    1.35
+   ],
+   "usd_if_every_agent_used_the_middle_model_by_seed": [
+    1.53,
+    1.53,
+    1.54,
+    1.54,
+    1.53
+   ],
    "tools_open_while_reading_a_prospects_mail": 16,
    "runs_that_could_see_another_company": 0,
    "cases_failed": []
   },
   "conversation+pilot": {
    "steps": 256,
-   "input_tokens": 590460,
+   "input_tokens": 590461,
    "tokens_per_step": 2306,
    "tokens_per_step_reading_a_prospects_mail": 3616,
    "projected_usd": 1.06,
+   "input_tokens_by_seed": [
+    590461,
+    586220,
+    595908,
+    590296,
+    590277
+   ],
+   "projected_usd_by_seed": [
+    1.06,
+    1.05,
+    1.08,
+    1.06,
+    1.06
+   ],
+   "usd_if_every_agent_used_the_middle_model_by_seed": [
+    1.37,
+    1.36,
+    1.38,
+    1.37,
+    1.37
+   ],
    "tools_open_while_reading_a_prospects_mail": 16,
    "runs_that_could_see_another_company": 0,
    "cases_failed": []
   },
   "conversation+research": {
    "steps": 256,
-   "input_tokens": 652082,
+   "input_tokens": 652083,
    "tokens_per_step": 2547,
    "tokens_per_step_reading_a_prospects_mail": 3587,
    "projected_usd": 1.25,
+   "input_tokens_by_seed": [
+    652083,
+    650253,
+    657480,
+    654299,
+    651868
+   ],
+   "projected_usd_by_seed": [
+    1.25,
+    1.25,
+    1.26,
+    1.26,
+    1.25
+   ],
+   "usd_if_every_agent_used_the_middle_model_by_seed": [
+    1.49,
+    1.49,
+    1.5,
+    1.5,
+    1.49
+   ],
    "tools_open_while_reading_a_prospects_mail": 17,
    "runs_that_could_see_another_company": 0,
    "cases_failed": []

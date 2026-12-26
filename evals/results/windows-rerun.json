@@ -1,8 +1,8 @@
 {
- "about": "evals.measure --only crash --every 1, then --only kill, run again on 2026-12-23 after the second review's fixes. Windows 11, Python 3.14.",
+ "about": "crash: evals.measure --only crash --every 1, run again on 2026-12-25 after the third review's changes to the engine. kill: --only kill, 2026-12-23. Windows 11, Python 3.14.",
  "crash": {
   "every": 1,
-  "tried": 696,
+  "tried": 734,
   "died_by_point": {
    "event_started": 125,
    "after_decision": 89,

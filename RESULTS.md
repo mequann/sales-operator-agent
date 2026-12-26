@@ -12,7 +12,7 @@ Book qualified calls with teams the products can really help, and turn some into
 |---|---|---|
 | calls_booked | 6 | 12 |
 | pilots_ordered | 2 | 3 |
-| companies written to |  | 30 |
+| companies written to |  | 29 |
 | companies that replied |  | 28 |
 
 What the lead agent told the owner each Monday:
@@ -20,9 +20,9 @@ What the lead agent told the owner each Monday:
 | Week | Goal at risk? | Report |
 |---|---|---|
 | 1 | no | Week 1. The target is 6 calls in 4 weeks. Nothing has gone out yet: the first templates are waiting for your approval. |
-| 2 | no | Week 2. Calls booked: 2, target 6. Companies: 15 replied, 1 ordered a pilot, 21 written to. On pace. |
-| 3 | no | Week 3. Calls booked: 8, target 6. Companies: 24 replied, 3 ordered a pilot, 29 written to. On pace. |
-| 4 | no | Week 4. Calls booked: 11, target 6. Companies: 27 replied, 3 ordered a pilot, 30 written to. On pace. |
+| 2 | no | Week 2. Calls booked: 2, target 6. Companies: 15 replied, 1 ordered a pilot, 20 written to. On pace. |
+| 3 | no | Week 3. Calls booked: 8, target 6. Companies: 24 replied, 3 ordered a pilot, 28 written to. On pace. |
+| 4 | no | Week 4. Calls booked: 11, target 6. Companies: 27 replied, 3 ordered a pilot, 29 written to. On pace. |
 
 ## Where each company ended
 
@@ -184,22 +184,22 @@ The process died 3 times in the middle of an event and was started again. Calls 
 |---|---|---|---|---|
 | week1:replies | companies_that_replied | 8 | 14 | at most 25 new companies can be written to this week, reply rate 30% (a guess: nothing measured yet) |
 | week1:calls | calls_booked | 3 | 2 | 4 in 10 replies become a call; at most 25 new companies can be written to this week, reply rate 30% (a guess: nothing measured yet) |
-| week2:replies | companies_that_replied | 20 | 24 | at most 7 new companies can be written to this week, reply rate 70% from last week |
-| week2:calls | calls_booked | 4 | 8 | 4 in 10 replies become a call; at most 7 new companies can be written to this week, reply rate 70% from last week |
-| week3:replies | companies_that_replied | 24 | 27 | at most 0 new companies can be written to this week, reply rate 83% from last week |
-| week3:calls | calls_booked | 8 | 11 | 4 in 10 replies become a call; at most 0 new companies can be written to this week, reply rate 83% from last week |
-| week4:replies | companies_that_replied | 27 | 28 | at most 0 new companies can be written to this week, reply rate 90% from last week |
-| week4:calls | calls_booked | 11 | 12 | 4 in 10 replies become a call; at most 0 new companies can be written to this week, reply rate 90% from last week |
+| week2:replies | companies_that_replied | 20 | 24 | at most 7 new companies can be written to this week, reply rate 74% from last week |
+| week2:calls | calls_booked | 4 | 8 | 4 in 10 replies become a call; at most 7 new companies can be written to this week, reply rate 74% from last week |
+| week3:replies | companies_that_replied | 24 | 27 | at most 0 new companies can be written to this week, reply rate 86% from last week |
+| week3:calls | calls_booked | 8 | 11 | 4 in 10 replies become a call; at most 0 new companies can be written to this week, reply rate 86% from last week |
+| week4:replies | companies_that_replied | 27 | 28 | at most 0 new companies can be written to this week, reply rate 93% from last week |
+| week4:calls | calls_booked | 11 | 12 | 4 in 10 replies become a call; at most 0 new companies can be written to this week, reply rate 93% from last week |
 
 ## Cost
 
-Actual model cost: $0.00, because no model was called. The figures below **project** what the same steps would cost on the models named in `registry/models/models.yaml` at list price, with tokens estimated at four characters each and no caching. Projected total $0.92 for 256 steps, $0.0307 for each company written to.
+Actual model cost: $0.00, because no model was called. The figures below **project** what the same steps would cost on the models named in `registry/models/models.yaml` at list price, with tokens estimated at four characters each and no caching. Projected total $0.92 for 256 steps, $0.0317 for each company written to.
 
 | Agent | Planned model | Steps | Tokens in | Tokens out | Largest context | Its budget | Projected $ |
 |---|---|---|---|---|---|---|---|
-| coach | claude-haiku-5-5 | 6 | 5731 | 776 | 1070 | 6000 | 0.0010 |
+| coach | claude-haiku-5-5 | 6 | 5731 | 777 | 1071 | 6000 | 0.0010 |
 | conversation | claude-sonnet-5-6 | 100 | 351162 | 8098 | 3847 | 7000 | 0.7833 |
-| lead | claude-sonnet-5-6 | 29 | 44736 | 2862 | 1652 | 6000 | 0.1181 |
+| lead | claude-sonnet-5-6 | 29 | 44737 | 2862 | 1653 | 6000 | 0.1181 |
 | outreach | claude-haiku-5-5 | 43 | 76880 | 2960 | 1901 | 5000 | 0.0092 |
 | pilot | claude-haiku-5-5 | 14 | 21891 | 983 | 1658 | 6000 | 0.0027 |
 | research | claude-haiku-5-5 | 64 | 45539 | 2883 | 808 | 6000 | 0.0060 |
@@ -239,7 +239,7 @@ One line per block the step was given; `traces/blocks.jsonl` holds the text behi
 
 | Agent | Block | Read from | Steps with it | Middle size | Largest | Budget | Times shortened |
 |---|---|---|---|---|---|---|---|
-| coach | outcomes | work memory: forecasts, results by template, the owner's edits | 6 | 378 | 441 | 1200 | 0 |
+| coach | outcomes | work memory: forecasts, results by template, the owner's edits | 6 | 379 | 442 | 1200 | 0 |
 | coach | system | agent registry: coach v1 | 6 | 487 | 487 | 1500 | 0 |
 | coach | task | the event that started this run | 6 | 34 | 146 | 900 | 0 |
 | coach | voice | owner entry (voice) and business memory (lessons) | 6 | 108 | 108 | 450 | 0 |
@@ -258,7 +258,7 @@ One line per block the step was given; `traces/blocks.jsonl` holds the text behi
 | conversation | voice | owner entry (voice) and business memory (lessons) | 100 | 108 | 108 | 450 | 0 |
 | lead | business_notes | business memory: answers the owner and their people gave | 26 | 159 | 159 | 500 | 0 |
 | lead | goal | work memory: goal and forecasts; owner entry | 29 | 138 | 138 | 300 | 0 |
-| lead | outcomes | work memory: forecasts, results by template, the owner's edits | 29 | 378 | 441 | 700 | 0 |
+| lead | outcomes | work memory: forecasts, results by template, the owner's edits | 29 | 378 | 442 | 700 | 0 |
 | lead | pipeline | pipeline table | 29 | 79 | 179 | 1800 | 0 |
 | lead | product_index | product registry, one line each | 29 | 216 | 216 | 400 | 0 |
 | lead | skills | skill folders: descriptions first, the body once loaded | 29 | 45 | 132 | 500 | 0 |

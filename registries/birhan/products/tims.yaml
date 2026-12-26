@@ -1,0 +1,62 @@
+id: tims
+name: TIMS
+status: live
+owner: owner
+delivers:
+  outcome: TIMS runs your trips, dispatch, fuel, delivery and billing in one system, and shows where the fuel issued on a trip differs from what the route should use.
+  for_whom: Ethiopian freight carriers, fuel and liquid haulers and company fleets.
+  fit_signs: [fleet, freight, trucks, fuel, dispatch, haulage, corridor]
+  not_for: [outside-ethiopia, passenger-app]
+offer:
+  unit: fleet
+  prices:                         # no prices on the site; the owner quotes after the demo
+    unit: {amount: 0, currency: ETB, text: "The owner quotes the price after a demo, based on the size of your fleet"}
+    pilot: {amount: 0, currency: ETB, text: "a pilot that starts with a demo on your own trips, then a quote from the owner"}
+  pilot_terms: The owner confirms the scope and the price in writing before implementation starts. Implementation includes training and support.
+  discounts: []
+claims:
+  - id: C1
+    text: TIMS covers trips, dispatch, fuel, delivery and billing in one system.
+    topics: [trips, dispatch, delivery, billing, features, what does it do]
+    evidence: {file: birhan/SITE.md, quote: "TIMS covers trips, dispatch, fuel, delivery and billing.", measured: "2026-12-24"}
+  - id: C2
+    text: It compares the fuel issued on each trip with the fuel the route should use.
+    topics: [fuel, diesel, theft, loss, norm, consumption]
+    evidence: {file: birhan/SITE.md, quote: "TIMS compares the fuel issued on a trip with the fuel expected from the route norm.", measured: "2026-12-24"}
+  - id: C3
+    text: It comes with 53 reports and 6 tariff models.
+    topics: [reports, reporting, tariff, pricing models]
+    evidence: {file: birhan/SITE.md, quote: "TIMS has 53 reports and 6 tariff models.", measured: "2026-12-24"}
+  - id: C4
+    text: Emergency Relief Transport Enterprise (ERTE) has used TIMS for over six years.
+    topics: [proof, reference, customers, track record, who uses]
+    evidence: {file: birhan/SITE.md, quote: "Emergency Relief Transport Enterprise (ERTE) has used TIMS for over six years.", measured: "2026-12-24"}
+  - id: C5
+    text: It works in Amharic and English, with the Ethiopian calendar.
+    topics: [amharic, language, calendar, ethiopian calendar]
+    evidence: {file: birhan/SITE.md, quote: "The site is in Amharic and English and supports the Ethiopian calendar.", measured: "2026-12-24"}
+limits:
+  - id: L1
+    text: Prices are not published. The owner quotes after seeing your fleet in a demo.
+    terms: [price list, published price, fixed price]
+    evidence: {file: birhan/SITE.md, quote: "No prices are published on the site.", measured: "2026-12-24"}
+  - id: L2
+    text: Going live takes 4 to 8 weeks, with training, so it is not an overnight switch.
+    terms: [how long, quick, fast, overnight, tomorrow, immediately]
+    evidence: {file: birhan/SITE.md, quote: "Implementation: Live in 4–8 weeks, with training and support.", measured: "2026-12-24"}
+answers:                          # every number in them comes from a slot
+  - {id: price, asks: [price, cost, how much, pricing, charge, expensive, budget], text: "{{price:unit}}. {{limit:L1}}"}
+  - {id: fuel, asks: [fuel, diesel, theft, loss, consumption], text: "{{claim:C2}}"}
+  - {id: what, asks: [what does it do, features, modules, dispatch, billing], text: "{{claim:C1}} {{claim:C3}}"}
+  - {id: proof, asks: [proof, reference, references, who uses, track record, other customers], text: "{{claim:C4}}"}
+  - {id: speed, asks: [how long, how fast, timeline, go live, implementation], text: "{{limit:L2}}"}
+  - {id: language, asks: [amharic, language, calendar], text: "{{claim:C5}}"}
+  - {id: discount, asks: [discount, cheaper, knock off, "% off", better price, percent off, special rate, deal], text: "I can't offer that. Prices are the owner's decision, after a demo."}
+discovery:                        # fact ids the agents already know how to record
+  - {fact: backlog, ask: "How do you track trips and fuel today, and what do you keep putting off?"}
+  - {fact: decider, ask: "Who decides on a system like this at your company, besides you?"}
+  - {fact: budget, ask: "Do you have a budget set aside for fleet software this year?"}
+channel: {type: owner_handoff, kind: implementation, target: owner_desk, poll_hours: 12}
+capacity: {at_once: 3, lead_days: 5}
+serves: {agents: [research, outreach, conversation, pilot]}
+lineage: [{at: "2026-12-24", by: owner, why: "from the public site; the owner confirms every line before real use"}]

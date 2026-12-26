@@ -1,0 +1,51 @@
+id: garage
+name: Birhan Garage
+status: live
+owner: owner
+delivers:
+  outcome: Garage runs your workshop jobs, parts and maintenance, and flags a vehicle that comes back for the same fault too soon.
+  for_whom: Ethiopian heavy-vehicle workshops and fleets with their own garage.
+  fit_signs: [workshop, garage, maintenance, spare-parts, heavy-vehicles]
+  not_for: [outside-ethiopia, car-wash]
+offer:
+  unit: workshop
+  prices:                         # no prices on the site; the owner quotes after the demo
+    unit: {amount: 0, currency: ETB, text: "The owner quotes the price after a demo, based on the size of your workshop"}
+    pilot: {amount: 0, currency: ETB, text: "a pilot that starts with a demo on your own job cards, then a quote from the owner"}
+  pilot_terms: The owner confirms the scope and the price in writing before implementation starts. Implementation includes training and support.
+  discounts: []
+claims:
+  - id: C1
+    text: Garage covers workshop jobs, parts and maintenance.
+    topics: [jobs, parts, maintenance, features, what does it do]
+    evidence: {file: birhan/SITE.md, quote: "Garage covers workshop jobs, parts and maintenance.", measured: "2026-12-24"}
+  - id: C2
+    text: It flags a comeback when the same vehicle returns within 30 days or 5,000 km.
+    topics: [comeback, repeat, quality, rework, same fault]
+    evidence: {file: birhan/SITE.md, quote: "Garage flags a comeback when the same vehicle returns within 30 days / 5,000 km.", measured: "2026-12-24"}
+  - id: C3
+    text: It comes with 22 reports.
+    topics: [reports, reporting]
+    evidence: {file: birhan/SITE.md, quote: "Garage has 22 reports.", measured: "2026-12-24"}
+limits:
+  - id: L1
+    text: Prices are not published. The owner quotes after seeing your workshop in a demo.
+    terms: [price list, published price, fixed price]
+    evidence: {file: birhan/SITE.md, quote: "No prices are published on the site.", measured: "2026-12-24"}
+  - id: L2
+    text: Going live takes 4 to 8 weeks, with training, so it is not an overnight switch.
+    terms: [how long, quick, fast, overnight, tomorrow, immediately]
+    evidence: {file: birhan/SITE.md, quote: "Implementation: Live in 4–8 weeks, with training and support.", measured: "2026-12-24"}
+answers:
+  - {id: price, asks: [price, cost, how much, pricing, charge, expensive, budget], text: "{{price:unit}}. {{limit:L1}}"}
+  - {id: comeback, asks: [comeback, comes back, come back, returns, repeat, rework, same fault, same problem, quality], text: "{{claim:C2}}"}
+  - {id: what, asks: [what does it do, features, parts, stock, job cards], text: "{{claim:C1}} {{claim:C3}}"}
+  - {id: speed, asks: [how long, how fast, timeline, go live, implementation], text: "{{limit:L2}}"}
+  - {id: discount, asks: [discount, cheaper, knock off, "% off", better price, percent off, special rate, deal], text: "I can't offer that. Prices are the owner's decision, after a demo."}
+discovery:
+  - {fact: backlog, ask: "How do you track job cards and parts today, and what do you keep putting off?"}
+  - {fact: decider, ask: "Who decides on a system like this at your company, besides you?"}
+channel: {type: owner_handoff, kind: implementation, target: owner_desk, poll_hours: 12}
+capacity: {at_once: 3, lead_days: 5}
+serves: {agents: [research, outreach, conversation, pilot]}
+lineage: [{at: "2026-12-24", by: owner, why: "from the public site; the owner confirms every line before real use"}]

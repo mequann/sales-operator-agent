@@ -67,8 +67,8 @@ forecasts_plans_reports:
   kind: forecast
 - key: rate:reply
   value:
-    rate: 0.7
-    why: 14 of 20 companies have replied
+    rate: 0.74
+    why: 14 of 19 companies have replied
   source: week_end:2027-01-10
   trust: system
   at: 2027-01-10T20:00

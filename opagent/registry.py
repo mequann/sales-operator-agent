@@ -89,6 +89,7 @@ def validate(kind: str, body: dict) -> None:
 class Registry:
     def __init__(self, store):
         self.store = store
+        self.saved = None                                 # a dict only while an eval measures S3: product entries read once and kept
 
     def seed(self, at: str, folder: Path = ROOT / "registry", overlays: list[Path] = ()) -> None:
         """Load every entry once. An overlay folder adds or replaces entries (used by evals)."""
@@ -157,10 +158,10 @@ class Registry:
         return self.all("owner")[0]
 
     def product(self, id: str) -> dict:
-        return self.raw("product", id)
+        return self.raw("product", id) if self.saved is None else self.saved.setdefault(id, self.raw("product", id))
 
     def products(self) -> list[dict]:
-        return [p for p in self.all("product") if p["status"] == "live"]
+        return [p for p in (self.product(x["id"]) for x in self.all("product")) if p["status"] == "live"]
 
     def system(self) -> dict:
         return self.raw("system", "system")

@@ -67,8 +67,8 @@ forecasts_plans_reports:
   kind: forecast
 - key: rate:reply
   value:
-    rate: 0.7
-    why: 14 of 20 companies have replied
+    rate: 0.74
+    why: 14 of 19 companies have replied
   source: week_end:2027-01-10
   trust: system
   at: 2027-01-10T20:00
@@ -88,7 +88,7 @@ forecasts_plans_reports:
 - key: week2:replies
   value:
     actual: null
-    basis: at most 7 new companies can be written to this week, reply rate 70% from last week
+    basis: at most 7 new companies can be written to this week, reply rate 74% from last week
     expected: 20
     id: week2:replies
     metric: companies_that_replied
@@ -101,7 +101,7 @@ forecasts_plans_reports:
 - key: week2:calls
   value:
     actual: null
-    basis: 4 in 10 replies become a call; at most 7 new companies can be written to this week, reply rate 70% from
+    basis: 4 in 10 replies become a call; at most 7 new companies can be written to this week, reply rate 74% from
       last week
     expected: 4
     id: week2:calls
@@ -115,7 +115,7 @@ forecasts_plans_reports:
 - key: week2
   value:
     at_risk: false
-    text: 'Week 2. Calls booked: 2, target 6. Companies: 15 replied, 1 ordered a pilot, 21 written to. On pace.'
+    text: 'Week 2. Calls booked: 2, target 6. Companies: 15 replied, 1 ordered a pilot, 20 written to. On pace.'
   source: week_start:2027-01-11
   trust: system
   at: 2027-01-11T08:05
@@ -123,7 +123,7 @@ forecasts_plans_reports:
 - key: week2:replies
   value:
     actual: 24
-    basis: at most 7 new companies can be written to this week, reply rate 70% from last week
+    basis: at most 7 new companies can be written to this week, reply rate 74% from last week
     expected: 20
     id: week2:replies
     metric: companies_that_replied
@@ -137,7 +137,7 @@ forecasts_plans_reports:
 - key: week2:calls
   value:
     actual: 8
-    basis: 4 in 10 replies become a call; at most 7 new companies can be written to this week, reply rate 70% from
+    basis: 4 in 10 replies become a call; at most 7 new companies can be written to this week, reply rate 74% from
       last week
     expected: 4
     id: week2:calls
@@ -151,8 +151,8 @@ forecasts_plans_reports:
   kind: forecast
 - key: rate:reply
   value:
-    rate: 0.83
-    why: 24 of 29 companies have replied
+    rate: 0.86
+    why: 24 of 28 companies have replied
   source: week_end:2027-01-17
   trust: system
   at: 2027-01-17T20:00
@@ -172,7 +172,7 @@ forecasts_plans_reports:
 - key: week3:replies
   value:
     actual: null
-    basis: at most 0 new companies can be written to this week, reply rate 83% from last week
+    basis: at most 0 new companies can be written to this week, reply rate 86% from last week
     expected: 24
     id: week3:replies
     metric: companies_that_replied
@@ -185,7 +185,7 @@ forecasts_plans_reports:
 - key: week3:calls
   value:
     actual: null
-    basis: 4 in 10 replies become a call; at most 0 new companies can be written to this week, reply rate 83% from
+    basis: 4 in 10 replies become a call; at most 0 new companies can be written to this week, reply rate 86% from
       last week
     expected: 8
     id: week3:calls
@@ -199,7 +199,7 @@ forecasts_plans_reports:
 - key: week3
   value:
     at_risk: false
-    text: 'Week 3. Calls booked: 8, target 6. Companies: 24 replied, 3 ordered a pilot, 29 written to. On pace.'
+    text: 'Week 3. Calls booked: 8, target 6. Companies: 24 replied, 3 ordered a pilot, 28 written to. On pace.'
   source: week_start:2027-01-18
   trust: system
   at: 2027-01-18T08:05
@@ -207,7 +207,7 @@ forecasts_plans_reports:
 - key: week3:replies
   value:
     actual: 27
-    basis: at most 0 new companies can be written to this week, reply rate 83% from last week
+    basis: at most 0 new companies can be written to this week, reply rate 86% from last week
     expected: 24
     id: week3:replies
     metric: companies_that_replied
@@ -221,7 +221,7 @@ forecasts_plans_reports:
 - key: week3:calls
   value:
     actual: 11
-    basis: 4 in 10 replies become a call; at most 0 new companies can be written to this week, reply rate 83% from
+    basis: 4 in 10 replies become a call; at most 0 new companies can be written to this week, reply rate 86% from
       last week
     expected: 8
     id: week3:calls
@@ -235,8 +235,8 @@ forecasts_plans_reports:
   kind: forecast
 - key: rate:reply
   value:
-    rate: 0.9
-    why: 27 of 30 companies have replied
+    rate: 0.93
+    why: 27 of 29 companies have replied
   source: week_end:2027-01-24
   trust: system
   at: 2027-01-24T20:00

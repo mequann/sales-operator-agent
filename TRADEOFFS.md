@@ -1,6 +1,6 @@
 # The engineering trade-offs, and why
 
-Twelve decisions. For each: what the choice was, what else was possible, why this one, what it costs, and what the runs showed. The responder in our runs is a script, so where a decision depends on how a model behaves, it says so.
+Thirteen decisions. For each: what the choice was, what else was possible, why this one, what it costs, and what the runs showed. The responder in the month's runs is a script, so where a decision depends on how a model behaves, it says so.
 
 ## 1. Six agents or one
 
@@ -10,7 +10,7 @@ Twelve decisions. For each: what the choice was, what else was possible, why thi
 
 **Cost.** Six records to keep in step, and hand-offs through events that are harder to follow than one conversation.
 
-**Evidence.** Folding all six into one doubled the input tokens (1,182,391 against 545,939). It put 27 tools in reach of a stranger's mail instead of 15, and let 122 runs see another company. It booked as many calls: our scripted responder can't get confused, so this doesn't show whether a model would sell better or worse. If we had to defend only one split, it is `conversation` from `lead`. (`evals/results/measures.json`)
+**Evidence.** Folding all six into one doubled the input tokens (1,182,420 against 545,940). It put 27 tools in reach of a stranger's mail instead of 15, and let 122 runs see another company. It booked as many calls: our scripted responder can't get confused, so this doesn't show whether a model would sell better or worse. If we had to defend only one split, it is `conversation` from `lead`. (`evals/results/measures.json`)
 
 ## 2. Our own executor or a framework
 
@@ -114,9 +114,9 @@ Twelve decisions. For each: what the choice was, what else was possible, why thi
 
 ## 12. A scripted responder
 
-**Chosen:** a script stands in for the model in every run we report, and we say so everywhere. **Other option:** wait for a key.
+**Chosen:** a script stands in for the model in the month and in every eval we report, and we say so everywhere. **Other option:** wait for a key.
 
-**Why.** There was no model key where this was built. A script also makes a month repeatable: the same seed gives the same month, so a case that fails can be run again.
+**Why.** There was no model key when the month was built. A script also makes a month repeatable: the same seed gives the same month, so a case that fails can be run again.
 
 **Cost.** This is the largest gap in the work. Our numbers are about the system around a model. They say nothing about how well it writes, how often it forgets a tool, or what it does under pressure. `python3 -m opagent week --provider anthropic` runs the same month with a real one.
 
@@ -132,4 +132,14 @@ A close second: we thought 21 crash tests were enough. Killing the process every
 
 1. Run the month and the hard mails with a real model, five times each, and count forgotten promises and refused actions.
 2. Give opt-out detection to a small model as a third opinion on every mail the patterns pass.
-3. Make the market harder. 28 of 30 companies replied, which no real market does, so our goal was never at risk.
+3. Make the market harder. 28 of 29 companies replied, which no real market does, so our goal was never at risk.
+
+## 13. One agent for the Sim Hours market
+
+**Chosen:** one agent, the desk, with a real model and the owner's rules in code. **Other options:** connect our six agents to the market, or one agent that has the rules only in its prompt.
+
+**Why.** An event there must be answered in 60 seconds, and the clock may jump right after the answer. One company's mail often needs three actions in a row: check, act, reply. With six agents that is several hand-offs and model calls for one mail. The market also has its own tools, such as quotes and discounts, which our six agents don't have.
+
+**Cost.** This gives up the split we defend in decision 1: the agent that reads strangers' mail can also order. So each check has to be right by itself. An order needs words copied from the customer's mail, the price in force, and the owner's yes for a small company. It is also a second loop to maintain, and its rules are Python, not registry data.
+
+**Evidence.** `tests/test_desk.py` tries what the model should not be able to do: an injected order, a false discount, an unproven claim, mail after an opt-out, a repeated event, an answer that got lost. In practice it scored 93, then 100 with one post sent by hand, then 100 alone, at about $0.13 of model calls a run. The graded run after that scored 78 and cost $0.79: a check that stood before orders was missing before quotes, which is the cost named above (`evidence/market/runs.json`). We haven't measured the six agents there, so this doesn't show that one agent is better.

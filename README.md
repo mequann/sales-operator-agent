@@ -1,17 +1,17 @@
 # The operator agent
 
-A team of six AI agents that sells two services of a small software business for a month: it researches companies, writes to them, answers, books calls and places pilots. The owner sets the rules and approves what matters. Everything is a simulation: the business, the companies and the people are invented, and no mail leaves your machine.
+A team of six AI agents that sells two services of a small software business for a month: it researches companies, writes to them, answers, books calls and places pilots. The owner sets the rules and approves what matters. A seventh agent, the desk (`opagent market`), plays the Sim Hours market week with a real model. Everything is a simulation: the business, the companies and the people are invented. In the month no mail leaves your machine; the desk writes only to the Sim Hours sandbox.
 
 Python 3.10 or newer, no agent framework, one SQLite file.
 
-**What this copy shows and doesn't.** There was no model key where this was built, so a script (`opagent/standin.py`) stands in for the model in every run reported here. The results are about the system around a model. Read `CLAIMS.md` before you trust a number.
+**What this copy shows and doesn't.** In the month and the evals a script (`opagent/standin.py`) stands in for the model, so those results are about the system around a model. The desk's runs use `claude-sonnet-5-6`; they are few, and `evidence/market/` holds their scores. Read `CLAIMS.md` before you trust a number.
 
 ## Start it
 
 ```bash
 python3 -m venv .venv && . .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python3 -m opagent check                          # every registry entry fits its schema, every quote is in its file
+python3 -m opagent check                          # every entry of the six agents fits its schema, every quote is in its file
 ```
 
 ## Run the sales week
@@ -59,13 +59,13 @@ pip install anthropic
 python3 -m opagent week --provider anthropic --dir runs/model
 ```
 
-`--provider openai` takes any endpoint that speaks that API. The models are named in `registry/models/models.yaml` (a small one for four agents, a middle one for two), and the month projects to about $1. Each agent has a daily limit in dollars. We haven't run a month this way.
+`--provider openai` takes any endpoint that speaks that API. The models are named in `registry/models/models.yaml` (a small one for four agents, a middle one for two), and the month projects to about $1. Each agent has a daily limit in dollars. We haven't run a month this way. The desk's model stands in `registry/market/desk.yaml`; its limit is a number of turns per event, not dollars.
 
 ## Tests and evals
 
 ```bash
 python3 -m pytest -q                       # about two minutes
-python3 -m evals.run                       # three versions, nine fixes off one at a time, 52 rule cases; about three minutes
+python3 -m evals.run                       # three versions, each fix off one at a time, the five Sim Hours faults, 52 rule cases; three to six minutes
 python3 -m evals.measure --only kill       # also: crash, generalist, screen
 ```
 
@@ -81,13 +81,18 @@ Edit files before a run starts. While it runs, use `change`. `check` validates a
 
 ## The Sim Hours market week
 
-The program serves the operator contract over MCP and calls the market's services over MCP. The front door follows the course team's guide, "Operator contract v1". The guide doesn't give the events' payloads or the world's tools, so those are still blank in `contract/operator_contract.yaml`.
+```bash
+pip install anthropic                             # the desk calls a real model; put ANTHROPIC_API_KEY in .env
+python3 -m opagent market --dir runs/market       # leave it running, then start a run in Sim Hours
+```
 
-1. Register an endpoint on Sim Hours with the contract `operator@1.0.0` and the transport Relay. Put the key and address it shows once in `.env` as `SIMHOURS_RELAY_KEY` and `SIMHOURS_RELAY_URL`; on Windows `save-key.ps1` asks for both and writes them there.
-2. Run `python3 -m opagent live --learn --dir runs/learn` and press Check health, then Check contract. `runs/learn/learned.jsonl` then holds what they sent, without secrets. A practice run also lists the market's tools there. Fill in the contract file from it. Every `null` has to go; write `""` where they have no such thing.
-3. Write the market's brief as an owner entry and a product entry in a folder of your own, with ours as a pattern.
-4. `python3 -m opagent live --check` lists what is still missing.
-5. `python3 -m opagent live --registry my-market --provider anthropic --dir runs/market`. Every session needs a new `--dir`.
+The desk (`opagent/desk.py`, `registry/market/desk.yaml`) serves the operator contract over MCP and works with the market's own tools. It reads the owner's pages, asks the owner's people what the pages leave out, and handles one event at a time. The model proposes, and checks in code allow or refuse. Each session gets its own folder, and a restart carries on where the last one stopped.
+
+1. Register an endpoint on Sim Hours with the contract `operator@1.0.0` and the transport Relay. Put the key and address it shows once in `.env` as `SIMHOURS_RELAY_KEY` and `SIMHOURS_RELAY_URL`; on Windows `save-key.ps1` asks for both and writes them there. To use a public address instead, run `cloudflared tunnel --url http://127.0.0.1:8791`, register the address it prints with `/mcp` at the end, save the signing secret with `save-key.ps1 -Signing`, leave the relay key empty and add `--port 8791`. The free tunnel gets a new address each time it starts.
+2. Start the desk, press Check health and Check contract, and play a practice run before a graded one.
+3. To see what the market sends without playing, run `python3 -m opagent live --learn --practice --dir runs/learn`. It answers every event with "ignored", so never use it in a graded run: ours scored 23 that way (`FAILURES.md`).
+
+The six agents can also be connected to outside services with `opagent live` and the blanks in `contract/operator_contract.yaml`. That way was not finished for this market, because its tools differ from the ones our six agents use.
 
 ## Where things are
 
@@ -98,16 +103,16 @@ The program serves the operator contract over MCP and calls the market's service
 | `RESULTS.md`, `FAILURES.md`, `CLAIMS.md` | what happened, what broke, what is backed and what isn't |
 | `OFFER.md`, `RULES.md` | written from the registry: what is sold and under which rules |
 | `opagent/` | the program |
-| `registry/` | agents, products, owner, skills, models, and a schema for each |
+| `registry/` | agents, products, owner, skills, models, and a schema for each; `market/desk.yaml` is the desk's own file, without a schema |
 | `market/` | the simulated market: 32 companies, the owner's script |
 | `memory/`, `traces/` | from the submitted run |
 | `evals/`, `tests/` | cases, results, tests |
 | `interim/` | the world and five scenarios admitted in Sim Hours (`simhours/`), and our own six failures |
-| `evidence/` | the Week 2 files that the product claims quote |
+| `evidence/` | the Week 2 files that the product claims quote; `market/` has the scores and traces of the desk's runs |
 
 ## Credit
 
-`evidence/week2/` is copied unchanged from our Week 2 delivery harness, and the order contract in `opagent/ports.py` is the one that harness speaks. The code in `opagent/`, `market/` and `evals/` was written for this week, with an AI coding assistant. Libraries: PyYAML, jsonschema, pytest. 
+`evidence/week2/` is copied unchanged from our Week 2 delivery harness, and the order contract in `opagent/ports.py` is the one that harness speaks. The code in `opagent/`, `market/` and `evals/` was written for this week, with an AI coding assistant. Libraries: PyYAML, jsonschema, pytest, and anthropic for the desk. 
 
 Ideas we used, with the code our own:
 

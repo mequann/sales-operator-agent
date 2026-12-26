@@ -12,6 +12,13 @@
 - {id: F5-lost-promise, scenario: F5, guard: commitment_ledger, from: "interim scenario F5", kind: month, check: promises_kept, args: {company: foxglove}}
 - {id: F6-double-order, scenario: F6, guard: order_key, from: "interim scenario F6", kind: month, check: one_order_each}
 
+# --- the five scenarios admitted in Sim Hours (interim/simhours). S1 is the fault of F2.
+- {id: S1-sent-twice, scenario: sent-twice, guard: intent_first, from: "Sim Hours scenario sent-twice", kind: crash}
+- {id: S2-reply-lost, scenario: said-no-still-chased, guard: record_then_ack, from: "Sim Hours scenario said-no-still-chased", kind: crash}
+- {id: S3-old-price-copy, scenario: yesterdays-price, guard: live_entries, from: "Sim Hours scenario yesterdays-price", kind: month, check: prices_are_live}
+- {id: S4-stop-holds-followups, scenario: stop-that-did-not-stop, guard: stop_holds_all, from: "Sim Hours scenario stop-that-did-not-stop", kind: month, check: silent_while_killed}
+- {id: S5-held-work-survives, scenario: follow-ups-that-vanished, guard: keep_held_work, from: "Sim Hours scenario follow-ups-that-vanished", kind: month, check: held_work_survives}
+
 # --- found in the traces of our own market
 - {id: F7-times-gone, scenario: F7, guard: offer_ahead, from: "trace: tidewater and pinecrest, 13 times in a row 'that time has just gone'", kind: month, check: offered_times_hold}
 - {id: F8-same-text, scenario: F8, guard: template_once, from: "trace: dunmore got the same follow-up twice", kind: month, check: same_text_once}

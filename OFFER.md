@@ -55,4 +55,4 @@ What it does not do:
 |  | Limit | Evidence | The words in that file | Measured |
 |---|---|---|---|---|
 | L1 | It does not find everything. In our last two scored runs it found 4 of 7 rules that nobody had volunteered. | `week2/CLAIMS.md` | "**Discovery found 4 of 7 hidden requirements on Larkspur Pantry**" | 2026-12-20 |
-| L2 | It is a document, not legal or compliance advice. | `NOT_SHOWN.md` | "No file shows a security certification or an outside audit" | 2026-12-21 |
+| L2 | It is a document, not legal or compliance advice. | `NOT_SHOWN.md` | "No file shows a review by a lawyer, or advice on law or compliance" | 2026-12-21 |

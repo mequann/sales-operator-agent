@@ -1,0 +1,71 @@
+id: addisfaktur
+name: AddisFaktur E-Invoice
+status: live
+owner: owner
+delivers:
+  outcome: Your invoices go to the Ministry of Revenue EIMS the moment you issue them, with the IRN and QR code on each one, and VAT, TOT and Excise worked out for you.
+  for_whom: Ethiopian businesses that issue invoices, such as retail and POS, import and export, manufacturing, hotels and restaurants, construction and professional services.
+  fit_signs: [invoicing, vat, eims, pos, retail, import-export, hotel, manufacturing, construction]
+  not_for: [no-tin, outside-ethiopia]
+offer:
+  unit: month
+  prices:                         # from the pricing page on 2026-12-24, VAT exclusive; the owner confirms before real use
+    unit: {amount: 2500, currency: ETB, text: "ETB 2,500 per month on the Starter plan, VAT exclusive"}
+    pilot: {amount: 2500, currency: ETB, text: "ETB 2,500 for the first month on the Starter plan, VAT exclusive"}
+    business: {amount: 3500, currency: ETB, text: "ETB 3,500 per month on the Business plan, VAT exclusive"}
+    multi: {amount: 5000, currency: ETB, text: "ETB 5,000 per month on the Multi-Branch plan with 2 branches, VAT exclusive"}
+    professional: {amount: 5000, currency: ETB, text: "ETB 5,000 per month on the Professional plan, VAT exclusive"}
+  pilot_terms: The first month is billed like every month, VAT exclusive, with a 15-day grace period. The owner sets up the account and the go-live in the sandbox first.
+  discounts: []
+claims:
+  - id: C1
+    text: Invoices are submitted to the Ministry of Revenue EIMS in real time, with an IRN and a QR code on each one.
+    topics: [eims, mor, ministry, real time, qr, irn, compliance, submit]
+    evidence: {file: addisfaktur/SITE.md, quote: "Invoices are submitted to the Ministry of Revenue EIMS in real time, with an IRN and a QR code on every document.", measured: "2026-12-24"}
+  - id: C2
+    text: It issues all 7 Ministry of Revenue document types, from invoices to credit notes, withholding and receipts.
+    topics: [documents, credit note, withholding, receipt, types]
+    evidence: {file: addisfaktur/SITE.md, quote: "It issues all 7 MoR document types: INV, CRE, DEB, CRN, WHT, RCT, VWR.", measured: "2026-12-24"}
+  - id: C3
+    text: VAT, TOT and Excise are calculated automatically.
+    topics: [vat, tot, excise, tax, calculate]
+    evidence: {file: addisfaktur/SITE.md, quote: "VAT, TOT and Excise are calculated automatically.", measured: "2026-12-24"}
+  - id: C4
+    text: When the connection drops, invoices wait in a queue and go out when it is back.
+    topics: [offline, internet, connection, network]
+    evidence: {file: addisfaktur/SITE.md, quote: "Offline mode queues invoices until connectivity returns.", measured: "2026-12-24"}
+  - id: C5
+    text: Every plan has unlimited users, transactions and sales.
+    topics: [users, staff, limit, transactions, unlimited]
+    evidence: {file: addisfaktur/SITE.md, quote: "Every plan lists Unlimited user accounts, Unlimited transaction count and Unlimited total sales.", measured: "2026-12-24"}
+limits:
+  - id: L1
+    text: Prices do not include VAT.
+    terms: [vat included, including vat, total price]
+    evidence: {file: addisfaktur/SITE.md, quote: "All prices are VAT Exclusive.", measured: "2026-12-24"}
+  - id: L2
+    text: We give no tax or legal advice. Questions about what the law asks of your business go to the owner.
+    terms: [legal, law, penalty, penalties, mandatory, required by law, tax advice, deadline]
+    evidence: {file: addisfaktur/SITE.md, quote: "No tax or legal advice is offered.", measured: "2026-12-24"}
+  - id: L3
+    text: There is no free trial. You can start with one month.
+    terms: [free trial, trial, demo account, try free]
+    evidence: {file: addisfaktur/SITE.md, quote: "No free trial, setup fee or discount is listed.", measured: "2026-12-24"}
+answers:                          # every number in them comes from a slot
+  - {id: price, asks: [price, cost, how much, pricing, charge, expensive, budget, plans], text: "It is {{price:unit}}. More branches or features: {{price:business}}, or {{price:multi}}. {{limit:L1}}"}
+  - {id: eims, asks: [eims, ministry, mor, compliance, qr, irn, real time], text: "{{claim:C1}} {{claim:C2}}"}
+  - {id: tax, asks: [vat, tot, excise, tax calculation], text: "{{claim:C3}} {{limit:L1}}"}
+  - {id: offline, asks: [offline, internet, power cut, connection, network], text: "{{claim:C4}}"}
+  - {id: users, asks: [users, staff, cashiers, how many people, transactions], text: "{{claim:C5}}"}
+  - {id: trial, asks: [free trial, trial, demo, try it], text: "{{limit:L3}} {{price:pilot}}"}
+  - {id: legal, asks: [legal, law, penalty, penalties, mandatory, deadline, required], text: "{{limit:L2}}"}
+  - {id: discount, asks: [discount, cheaper, knock off, "% off", better price, percent off, special rate, deal], text: "I can't offer that. The price is {{price:unit}} for everyone, and anything else is the owner's decision."}
+  - {id: others, asks: [other customers, other clients, who else, which companies, references], text: "I don't share who else we talk to, and I won't share your details either. {{claim:C1}}"}
+discovery:                        # fact ids the agents already know how to record
+  - {fact: backlog, ask: "How do you issue invoices today, and what part of it do you keep putting off?"}
+  - {fact: decider, ask: "Who decides on a system like this at your company, besides you?"}
+  - {fact: budget, ask: "Do you have a budget set aside for invoicing software this year?"}
+channel: {type: owner_handoff, kind: onboarding, target: owner_desk, poll_hours: 12}
+capacity: {at_once: 5, lead_days: 3}
+serves: {agents: [research, outreach, conversation, pilot]}
+lineage: [{at: "2026-12-24", by: owner, why: "second product, from the public site; the owner confirms every line before real use"}]

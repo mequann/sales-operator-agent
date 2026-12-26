@@ -39,7 +39,7 @@
           },
           "max_output": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 1
           },
           "effort": {
             "enum": [

@@ -121,8 +121,9 @@ class Front:
         self.lock = Lock()
         self.wait = 0                                     # seconds an event's answer may wait for the work it causes
 
-    def call(self, name: str, args: dict, message_id: str = "") -> dict:
-        """A repeat, by message id or by the contract's own key (run, event or stop), gets the first answer and changes nothing."""
+    def call(self, name: str, args: dict, message_id: str = "", saved=lambda: None) -> dict:
+        """A repeat, by message id or by the contract's own key (run, event or stop), gets the first answer and changes nothing.
+        `saved` runs once what they sent is on disk, before any waiting."""
         ours = self.names[name]
         t = self.c["serves"][ours]
         own = t.get("once") and dig(args, t["once"])
@@ -133,11 +134,12 @@ class Front:
                 said = next((x for k in keys if (x := s.get(k)) is not None), None)
                 if said is None:
                     said = self.answer(name, args)
-                    for k in keys:
+                    for k in keys if said.get("status") != "ignored" else ():      # an event that came too early may come again
                         s.put(k, said)
             finally:
                 s.db.close()
-        if ours == "event":
+        saved()
+        if ours in ("event", "start"):
             self.settle()
         return said
 
@@ -308,10 +310,15 @@ def relay_once(front: Front, client: McpClient) -> bool:
 
 def relay_answer(front: Front, client: McpClient, item: dict) -> None:
     id = item["message_id"]
-    client.call("endpoint_inbox_ack", {"message_id": id})
+    ack = lambda: client.call("endpoint_inbox_ack", {"message_id": id})     # only after it is on disk: an item we never acknowledged comes again
     out, code = None, "not_supported"
     try:
-        out = front.call(item["tool"], item.get("args") or {}, id) if item["kind"] in ("call", "health") and item.get("tool") in front.names else front.other(item)
+        if item["kind"] in ("call", "health") and item.get("tool") in front.names:
+            out = front.call(item["tool"], item.get("args") or {}, id, ack)
+        else:
+            out = front.other(item)
+    except ServiceDown:
+        raise
     except Exception as e:                                # say so to the caller; the loop is untouched
         print(f"could not answer {item.get('tool')}: {type(e).__name__}: {e}", flush=True)
         code = "internal_error"
@@ -464,6 +471,8 @@ def main(a) -> None:
     if a.check:
         return print("Still to copy from what Sim Hours sends:\n  " + "\n  ".join(gaps) if gaps else "The contract file is complete.")
     if a.learn:
+        if not a.practice:
+            raise SystemExit("not starting: a recorder ignores every event, so a graded run would score as if nobody worked. Add --practice, and start only a practice run.")
         print(f"Recording to {Path(a.dir) / 'learned.jsonl'}. No agent runs.")
         t = listen(Recorder(c, Path(a.dir)), a.port)
         while t.is_alive():

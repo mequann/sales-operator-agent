@@ -34,6 +34,8 @@ VERSIONS = yaml.safe_load((HERE / "versions.yaml").read_text(encoding="utf-8"))
 CASES = yaml.safe_load((HERE / "cases.yaml").read_text(encoding="utf-8"))
 CASES += [{"id": f"P-{c}", "from": f"prospect: {d['trait']}", "kind": "month", "check": "right_end", "args": {"company": c}} for c, d in COMPANIES.items() if not d.get("listed")]
 CRASH_POINTS = [2, 5, 9, 14, 20]
+REPLY_POINTS = [13, 14, 23, 28, 30]                       # arrivals in the small month that are a prospect's mail: "unsubscribe", a price question, "erase my data"
+CRASHES = {"F2-double-send": ("after_call", CRASH_POINTS), "S1-sent-twice": ("after_call", CRASH_POINTS), "S2-reply-lost": ("after_ingest", REPLY_POINTS)}
 
 
 def overlay(folder: Path, off: list[str]) -> Path:
@@ -64,14 +66,14 @@ def uninterrupted(tmp: Path, label: str, off: list[str]) -> list:
     return h.received(tmp / f"whole-{label}")
 
 
-def crash(tmp: Path, label: str, off: list[str], n: int, whole) -> dict:
+def crash(tmp: Path, label: str, off: list[str], point: str, n: int, whole) -> list[dict]:
     whole = whole.result()                                # the same version, never interrupted
-    r = h.crash_and_restart(tmp / f"crash-{label}-{n}", f"after_call:{n}", ids=" ".join(h.SMALL), overlay=overlay(tmp / f"overlay-{label}", off))
+    r = h.crash_and_restart(tmp / f"crash-{label}-{point}-{n}", f"{point}:{n}", ids=" ".join(h.SMALL), overlay=overlay(tmp / f"overlay-{label}", off))
     extra = [x for x in r["received"] if r["received"].count(x) > whole.count(x)]
     problems = [f"{k} done {r['received'].count((k, q))} times: {json.loads(q).get('to') or json.loads(q).get('prospect') or q[:80]}" for k, q in dict.fromkeys(extra)]
     problems += [] if r["crashed"] else ["the process never reached that point"]
     problems += ["something the world should have received is missing"] if [x for x in whole if x not in r["received"]] else []
-    return {"version": label, "seed": n, "case": "F2-double-send", "pass": not problems, "problems": problems[:3]}
+    return [{"version": label, "seed": n, "case": c, "pass": not problems, "problems": problems[:3]} for c, (p, _) in CRASHES.items() if p == point]
 
 
 def table(rows: list[dict]) -> dict:
@@ -106,9 +108,10 @@ def main():
             for g in dict.fromkeys(c["guard"] for c in guards if c["kind"] == "month"):
                 jobs["guards"] += [pool.submit(month, tmp, f"without {g}", [g], s, [c for c in guards if c["guard"] == g and c["kind"] == "month"]) for s in seeds]
         if want("crash"):
-            for part, v, off in [("months", v, d["without"]) for v, d in VERSIONS.items()] + [("guards", "without intent_first", ["intent_first"])]:
+            points = dict(CRASHES.values())
+            for part, v, off, at in [("months", v, d["without"], points) for v, d in VERSIONS.items()] + [("guards", "without intent_first", ["intent_first"], ["after_call"]), ("guards", "without record_then_ack", ["record_then_ack"], ["after_ingest"])]:
                 whole = pool.submit(uninterrupted, tmp, v, off)
-                jobs[part] += [pool.submit(crash, tmp, v, off, n, whole) for n in CRASH_POINTS]
+                jobs[part] += [pool.submit(crash, tmp, v, off, p, n, whole) for p in at for n in points[p]]
         for part, fs in jobs.items():
             out[part] = [r for f in fs for r in (f.result() if isinstance(f.result(), list) else [f.result()])]
     if want("rules"):
@@ -121,7 +124,7 @@ def main():
     res.mkdir(exist_ok=True)
     for part, rows in out.items():
         (res / f"{part}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8", newline="\n")
-    summary["about"] = {"seeds": a.seeds, "crash_points": CRASH_POINTS, "responder": "scripted stand-in, no model", "seconds": round(time.time() - t0)}
+    summary["about"] = {"seeds": a.seeds, "crash_points": CRASH_POINTS, "reply_points": REPLY_POINTS, "responder": "scripted stand-in, no model", "seconds": round(time.time() - t0)}
     (res / "summary.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8", newline="\n")
     (res / "SUMMARY.md").write_text(docs.evals(res), encoding="utf-8", newline="\n")
     bad = [r for r in out["months"] + out["rules"] if r["version"] == "v3" and not r["pass"]]

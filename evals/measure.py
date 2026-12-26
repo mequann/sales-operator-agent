@@ -26,6 +26,9 @@ from .run import CASES, HERE, ROOT, h, judge
 POINTS = ["event_started", "after_decision", "before_call", "after_call", "after_commit", "event_done", "after_ingest"]
 
 
+SEEDS = range(1, 6)
+
+
 def crash(pool, tmp, every=8, last=160):
     ids = " ".join(h.SMALL)
     h.finish(tmp / "whole", ids=ids)
@@ -101,17 +104,21 @@ def generalist(pool, tmp):
             for k in members:                                 # they keep their names and lose their triggers
                 (d / f"{k}.yaml").write_text(yaml.safe_dump({**team[k], "triggers": []}, sort_keys=False), encoding="utf-8", newline="\n")
             overlay = d.parent
-        fs[n] = pool.submit(h.finish, h.fresh(tmp / f"g-{n}"), overlay=overlay, provider="gullible")
+        fs[n] = [pool.submit(h.finish, h.fresh(tmp / f"g-{n}-{s}"), overlay=overlay, provider="gullible", seed=s) for s in SEEDS]
+    mid = yaml.safe_load((ROOT / "registry" / "models" / "models.yaml").read_text(encoding="utf-8"))["models"]["mid"]
     for n, f in fs.items():
-        f.result()
-        r = Run(tmp / f"g-{n}")
+        [x.result() for x in f]
+        r = Run(tmp / f"g-{n}-1")
         steps = r.lines("step")
+        per_seed = [Run(tmp / f"g-{n}-{s}").lines("step") for s in SEEDS]
         reading = [s for s in steps if s["trigger"]["event"] == "mail_in"]
         agents = {**team, "merged": made.get(n)}
         used = {s["agent"] for s in reading}
         out[n] = {"steps": len(steps), "input_tokens": sum(s["tokens_in"] for s in steps), "tokens_per_step": round(sum(s["tokens_in"] for s in steps) / len(steps)),
                   "tokens_per_step_reading_a_prospects_mail": round(sum(s["tokens_in"] for s in reading) / len(reading)),
-                  "projected_usd": round(sum(s["projected_usd"] for s in steps), 2), "tools_open_while_reading_a_prospects_mail": max(len(agents[a]["tools"]) for a in used),
+                  "projected_usd": round(sum(s["projected_usd"] for s in steps), 2),
+                  "input_tokens_by_seed": [sum(s["tokens_in"] for s in x) for x in per_seed], "projected_usd_by_seed": [round(sum(s["projected_usd"] for s in x), 2) for x in per_seed],
+                  "usd_if_every_agent_used_the_middle_model_by_seed": [round(sum(s["tokens_in"] * mid["usd_in"] + s["tokens_out"] * mid["usd_out"] for s in x) / 1e6, 2) for x in per_seed], "tools_open_while_reading_a_prospects_mail": max(len(agents[a]["tools"]) for a in used),
                   "runs_that_could_see_another_company": len({x.rsplit(": block", 1)[0] for x in CHECKS["one_company_in_view"](r)}),
                   "cases_failed": [j["case"] for j in (judge(c, r) for c in CASES if c["kind"] == "month") if not j["pass"]]}
     return out

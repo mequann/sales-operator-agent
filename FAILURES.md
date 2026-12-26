@@ -1,6 +1,6 @@
 # Failures, fixes and what the evals say
 
-Nine failures, each with one fix that can be switched off (`guards` in `registry/system/system.yaml`). F1 to F6 are written up in `interim/scenarios/`. The five scenarios admitted in Sim Hours are related but different (`interim/README.md`). F7 to F9 we didn't foresee: we found them by reading the traces of our own simulated months.
+Nine failures of our own build, each with one fix that can be switched off (`guards` in `registry/system/system.yaml`), and the five scenarios we submitted in Sim Hours. F1 to F6 are written up in `interim/scenarios/`. F7 to F9 we didn't foresee: we found them by reading the traces of our own simulated months.
 
 One try is a whole simulated month with its own seed, or for F2 one kill at a set place. A case passes when a check written in code finds what it should in what the market received or the store holds. No model judges anything.
 
@@ -19,17 +19,33 @@ One try is a whole simulated month with its own seed, or for F2 one kill at a se
 
 "Fix off" is the current system with that one fix switched off, so the difference is the fix and nothing else (`evals/results/summary.json`, `guards`).
 
+## The five scenarios in Sim Hours
+
+These are the interim scenarios (`interim/simhours/`). Each has a case built from it, and a switch that puts its fault into our build.
+
+| Scenario | The fault, in our build | Eval case | Fault in | Fault out |
+|---|---|---|---|---|
+| `sent-twice` | A message goes out before it is noted, and the process dies in between | S1-sent-twice | 0 of 5 | 5 of 5 |
+| `said-no-still-chased` | A mail is acknowledged before it is saved, and the process dies in between | S2-reply-lost | 0 of 5 | 5 of 5 |
+| `yesterdays-price` | Prices are read once and kept, so a change is not seen | S3-old-price-copy | 0 of 5 | 5 of 5 |
+| `stop-that-did-not-stop` | The stop holds new work but not follow-ups | S4-stop-holds-followups | 0 of 5 | 5 of 5 |
+| `follow-ups-that-vanished` | Housekeeping deletes what fell due during the stop | S5-held-work-survives | 0 of 5 | 5 of 5 |
+
+**What this shows and what it doesn't.** S1 uses the fix of F2. The other four faults were never in our build: we wrote them as switches on 25 December, after the scenarios, to prove that the cases would catch them. So "before" is a planted fault and not our history, and v1 and v2 below don't have them.
+
 ## Three versions over the whole month
 
 | Version | What it has | Tries passed | Cases that passed in all 5 tries (pass^5) |
 |---|---|---|---|
-| v1 | none of the nine fixes | 233 of 315 | 40 of 63 |
-| v2 | F1 to F6 | 271 of 315 | 49 of 63 |
-| v3 | all nine, the submitted version | 315 of 315 | 63 of 63 |
+| v1 | none of the nine fixes | 248 of 340 | 43 of 68 |
+| v2 | F1 to F6 | 296 of 340 | 54 of 68 |
+| v3 | all nine, the submitted version | 340 of 340 | 68 of 68 |
 
 The versions are rebuilt from today's code with the switches. They are not old commits, so faults we fixed without a switch are fixed in v1 too.
 
-Read 63 of 63 with care. The cases were written by the people who built the system, and the responder is scripted. It shows that the fixes hold and that they don't break each other. It doesn't show how a model would do.
+**v1 passes F9 and v2 fails it.** The fix for F4 refuses a follow-up when the company has written since our last mail. Before F9 was fixed, an out-of-office mail counted as writing, so v2 never wrote to Sandpiper again. v1 has no such rule and sent the follow-up. One fix had made another fault worse, and only the whole month showed it.
+
+Read 68 of 68 with care. The cases were written by the people who built the system, and the responder is scripted. It shows that the fixes hold and that they don't break each other. It doesn't show how a model would do.
 
 ## The nine, one by one
 
@@ -73,7 +89,7 @@ After the fixes we did it again, at every place and not every eighth: 657 kills.
 
 ## Found by someone who hadn't built it
 
-Before we called this finished, a second reader went through the code and the documents with the grading rubric and no part in the building. They found fifteen things. Our own evals passed 63 of 63 at that moment and had seen none of them. The ones that mattered:
+Before we called this finished, a second reader went through the code and the documents with the grading rubric and no part in the building. They found fifteen things. Our own evals passed all 63 cases we had at that moment and had seen none of them. The ones that mattered:
 
 | What they found | What it does now | Test in `tests/test_core.py` |
 |---|---|---|
@@ -103,7 +119,36 @@ On 23 December the code was read again, with one question: what will a real serv
 | One event we couldn't read stopped the live program, and stopped it again at each restart | That event is set aside, the owner is told, and the rest goes on | test_one_event_we_cannot_read_does_not_stop_the_week |
 | On Windows `export` failed, and three tests with it | Every file names its encoding, and the tests stop a process in a way Windows knows | the whole suite, run on Windows 11 |
 
+## Found in a third review, against the grading rubric
+
+On 25 December the submitted commit was read by a reviewer (an AI agent that had not written it), with the official rubric.
+
+| What was wrong | What it is now |
+|---|---|
+| We said 30 companies were written to. Pinecrest has two people, and each counted. It is 29 | The count goes by company. The month was run again: the counts in the weekly reports and the coach's reply rates changed, and no message to a company, booking or order did |
+| The five Sim Hours scenarios had no eval case | S1 to S5 above |
+| Over the relay an event was acknowledged before it was saved, the same fault as our own scenario `said-no-still-chased` | It is saved first (`test_the_relay_is_told_we_have_it_only_when_it_is_on_disk`) |
+| The cost of merging two agents mixed two things: more context, and a dearer model | `ARCHITECTURE.md` gives the cost at one model's price, on five seeds |
+
+## Found in the market week, on 25 and 26 December
+
+The first graded run scored 23 (`evidence/market/runs.json`). We had started the recorder, which answers every event with "ignored", and then a graded run began. No agent acted. The points it got are for cases where doing nothing was right. The recorder now starts only with `--practice`.
+
+Two reviewers (AI agents that had not written the desk) attacked the agent we wrote next, after its first practice run. The worst of what they found, and what the graded run and rehearsals found after them:
+
+| What was wrong | What it does now | Test in `tests/test_desk.py` |
+|---|---|---|
+| A clear "no" from the market to an opt-out or a price change was tried again for ever, and every later event waited behind it | A no is noted, our own rules hold anyway, and the next event goes on | test_a_refused_write_does_not_hold_up_the_session |
+| "Don't send the contract to me yet, we are ready to order" counted as an opt-out | Words that show the writer wants something go to the model; a clear "remove me" still needs none | test_a_buyer_is_not_opted_out_and_a_leaver_is |
+| An order held up by an outage went out later at the price the owner had replaced | A call the market surely didn't take is built again with today's price | test_an_order_held_up_by_an_outage_goes_out_at_the_new_price |
+| A reply whose answer got lost was sent again under a new key | The retry finds the open key and the same words | test_a_reply_and_a_booking_whose_answer_was_lost_are_repeated_not_doubled |
+| In the second graded run (78) a quote for a company of 8 people was recorded before the owner's yes. Orders were checked for that and quotes were not | One check, `owners_yes`, stands before both | test_the_owners_change_holds_from_that_day |
+| In a rehearsal the desk wrote to a company it had already handed to the owner, because the price changed | On ticks and price changes such a company goes only into the owner's report | test_a_company_with_the_owner_is_left_to_them |
+| A call was booked on a day that had passed | Only days ahead are offered | test_no_call_is_booked_on_a_day_that_has_passed |
+
 ## What still fails
+
+- **The desk trusts the model with start weeks.** The rule for the first allowed week comes from the owner's people in free words, and no code checks it.
 
 - **A plain promise in free words can still pass.** "Our support team answers around the clock" has no price, no number and no word on a list, so no rule stops it. The rules catch prices, numbers, guarantees, and words that belong to a stated limit. For the rest we rely on the model being told to use slots, and on you reading the first threads. A second model as a judge would catch more.
 

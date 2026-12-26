@@ -186,6 +186,24 @@ def silent_while_killed(r):
 
 
 @check
+def held_work_survives(r):
+    """What fell due while the stop was on is done after it, unless the company had answered the mail behind it, or was closed or booked."""
+    kill = json.loads(r.world.execute("SELECT v FROM kv WHERE k='kill_at'").fetchone()["v"])
+    resume = next(x["at"] for x in yaml.safe_load((ROOT / "market" / "owner_script.yaml").read_text(encoding="utf-8"))["timeline"] if x["act"] == "resume")
+    stage = {t["prospect"]: t["to"] for t in r.lines("stage") if t["at"] <= kill}
+    sent = {m["id"]: m["at"] for m in r.q("SELECT id, at FROM messages WHERE direction='out'")}
+    last = {m["prospect"]: m["at"] for m in r.mails if m["at"] <= kill}
+    owed = []
+    for e in r.q("SELECT * FROM events WHERE type IN ('followup_due','promise_due','run_action') AND due_at>? AND due_at<?", kill, resume):
+        since = sent.get(e["id"].split(":")[-1], last.get(e["subject"], ""))             # a follow-up's id names the mail it follows
+        answered = any(i["prospect"] == e["subject"] and since < i["at"] <= resume and not re.search("out of office|automatic reply", i["body"], re.I) for i in r.replies)
+        if stage.get(e["subject"]) in ("contacted", "talking") and not answered:
+            owed.append(e)
+    bad = [f"{e['id']}: due at {e['due_at']} during the stop, and never done" for e in owed if e["status"] != "done"]
+    return bad if owed else ["nothing fell due during the stop, so this shows nothing"]
+
+
+@check
 def cadence_kept(r, per_day=5):
     bad, days = [], {}
     for m in r.mails:

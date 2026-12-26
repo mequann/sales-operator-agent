@@ -32,15 +32,47 @@ def test_eval_summary_is_written_from_the_results():
 
 def test_autonomy_examples_are_in_the_traces():
     tier, rows = "", 0
-    want = {"Alone": "act", "Alone, and the owner is told": "act_tell", "Waits for the right time": "later", "Waits for the owner": "approve", "Never": "never"}
+    want = {"Alone": "act", "Alone, owner told": "act_tell", "Waits for its time": "later", "Waits for the owner": "approve", "Never": "never"}
     for line in read("AUTONOMY.md").splitlines():
         m = re.match(r"\| (?:\*\*(.+?)\*\*)? ?\| (.+?) \| (\d*) ?\| `(.+?)`, `(.+?)` \|", line)
         if not m:
             continue
         tier, rows = m[1] or tier, rows + 1
-        lines = [json.loads(x) for x in read(m[5]).splitlines()]
+        lines = [json.loads(x) for x in read(f"traces/{m[5]}.jsonl").splitlines()]
         assert any(d.get("action") == m[4] and d.get("tier") == want[tier] for d in lines), line
-    assert rows == 17
+    assert rows == 19
+
+
+def test_autonomy_counts_every_action():
+    from collections import Counter
+    want, table, tier = Counter(), Counter(), ""
+    for f in (ROOT / "traces").glob("*.jsonl"):
+        for d in map(json.loads, f.read_text(encoding="utf-8").splitlines()):
+            if d.get("type") == "action" and d["status"] in ("done", "refused", "later"):
+                want["later" if d["status"] == "later" else d["tier"]] += 1
+    names = {"Alone": "act", "Alone, owner told": "act_tell", "Waits for its time": "later", "Waits for the owner": "approve", "Never": "never"}
+    for m in re.finditer(r"^\| (?:\*\*(.+?)\*\*)? ?\| .+? \| (\d+) \| `", read("AUTONOMY.md"), re.M):
+        tier = m[1] or tier
+        table[names[tier]] += int(m[2])
+    assert table == want
+
+
+def test_every_run_named_in_the_documents_is_in_its_trace():
+    for run, f in re.findall(r"`(traces/\S+?)`, run `(\S+?)`", read("CONTEXT.md")):
+        assert f'"{f}' in read(run), f
+
+
+def test_every_block_an_agent_gets_is_in_the_context_table():
+    import yaml
+    shown = {"offer": "offer", "pilot": "pilot order", "observations": None}
+    table = {m[1]: m[2] for m in re.finditer(r"^\| (\w+) \| (.+?) \|", read("CONTEXT.md"), re.M)}
+    for f in (ROOT / "registry" / "agents").glob("*.yaml"):
+        if f.stem in ("base", "prospect-facing"):          # only built on, never run
+            continue
+        a = yaml.safe_load(f.read_text(encoding="utf-8"))
+        for b in a["context"]:
+            word = shown.get(b["block"], b["block"])
+            assert word is None or word in table[a["id"]], (a["id"], b["block"])
 
 
 def test_failures_numbers_are_the_results():
@@ -59,8 +91,11 @@ def test_merged_agent_figures():
     more = lambda n, k: f"{round(100 * m[n][k] / m['team'][k] - 100)}% more"
     assert f"{m['one']['input_tokens']:,}" in text and f"{m['team']['input_tokens']:,}" in text
     assert more("conversation+lead", "tokens_per_step_reading_a_prospects_mail") in text and f"in {m['conversation+lead']['runs_that_could_see_another_company']} runs" in text
-    for n in ("research", "outreach"):
-        assert f"up {round(100 * m['conversation+' + n]['projected_usd'] / m['team']['projected_usd'] - 100)}%" in text
+    same = "usd_if_every_agent_used_the_middle_model_by_seed"
+    for n in ("lead", "research", "outreach", "pilot", "coach"):
+        x = [round(100 * a / b - 100) for a, b in zip(m["conversation+" + n][same], m["team"][same])]
+        row = next(r for r in text.splitlines() if r.startswith(f"| {n} |"))
+        assert f"cost up {min(x)}%" + (f" to {max(x)}%" if max(x) > min(x) else "") in row, n
 
 
 def test_no_placeholder_is_left():

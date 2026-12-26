@@ -58,6 +58,7 @@ class Executor:
         step = Step(f"{trigger['id']}/{agent_id}", agent, trigger, trigger["subject"], *sys.who(trigger["subject"]))
         step.product = step.product or trigger["payload"].get("product")
         model = sys.registry.model(agent["model"]["name"])
+        model = {**model, "max_output": min(model["max_output"], agent["model"]["max_output_tokens"])}  # the agent's cap, never above the model's
         for turn in range(agent["model"]["max_turns"]):
             if sys.killed():
                 raise Killed()

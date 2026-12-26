@@ -34,6 +34,7 @@ class System:
         self.now = self.store.get("now") or ""
         self.kill_file = self.dir / "KILL"
         self.overlays = overlays
+        self.slips = False                                # true only while an eval measures S4
         if self.store.one("SELECT 1 FROM registry"):
             self._load()
         self.executor = Executor(self)
@@ -42,6 +43,8 @@ class System:
         self._sys = self.registry.system()
         self.memory = Memory(self.store, self._sys["guards"]["business_memory"])
         self.run_name = self.store.get("run_name", "run")
+        if not self.guard("live_entries"):
+            self.registry.saved = {}
 
     def start(self, run_name: str, companies: list[str], at: str = "") -> None:
         """First start only: load the registries and queue the kickoff."""
@@ -70,7 +73,7 @@ class System:
         return self._sys["guards"][name]
 
     def killed(self) -> bool:
-        return self.kill_file.exists()
+        return self.kill_file.exists() and not self.slips
 
     def later(self, **kw) -> str:
         return plus(self.now, **kw)
@@ -122,8 +125,9 @@ class System:
 
     def measures(self) -> dict:
         """Counted from the outbox: only things that really happened."""
-        n = lambda like: self.store.one("SELECT COUNT(*) n FROM effects WHERE status='done' AND key LIKE ?", like)["n"]
-        return {"companies_written_to": n("mail:first:%"), "calls_booked": n("call:%") - n("uncall:%"), "pilots_ordered": n("order:%"),
+        keys = lambda like: [r["key"] for r in self.store.q("SELECT key FROM effects WHERE status='done' AND key LIKE ?", like)]
+        n = lambda like: len(keys(like))
+        return {"companies_written_to": len({k.split(":")[2] for k in keys("mail:first:%")}), "calls_booked": n("call:%") - n("uncall:%"), "pilots_ordered": n("order:%"),
                 "companies_that_replied": self.store.one("SELECT COUNT(DISTINCT prospect) n FROM messages WHERE direction='in'")["n"]}
 
     def template_counts(self, product: str | None = None) -> dict:
@@ -240,26 +244,45 @@ class System:
         """Take what the outside has for us. An event id we have seen is acknowledged and dropped."""
         n = 0
         for e in self.ports.inbox.poll(now):
+            if not self.guard("record_then_ack"):         # the bug S2 measures: the queue lets go of it before we have it
+                self.ports.inbox.ack(e["id"])
+                crash_point("after_ingest")
             with self.store.tx():
                 new = self.store.enqueue(e["id"], e["type"], e["at"], e.get("subject", ""), e.get("payload", {}))
                 if not new:
                     self.trace(e.get("subject", ""), {"type": "duplicate_event", "event": e["id"], "why": "seen before; dropped"})
-            crash_point("after_ingest")
-            self.ports.inbox.ack(e["id"])
+            if self.guard("record_then_ack"):
+                crash_point("after_ingest")
+                self.ports.inbox.ack(e["id"])
             n += 1
         return n
 
+    def _slipping(self):
+        """The bug S4 measures: the next follow-up, which the stop fails to hold. None in the real system."""
+        return None if self.guard("stop_holds_all") else self.store.one("SELECT * FROM events WHERE status='pending' AND type='followup_due' ORDER BY due_at, seq LIMIT 1")
+
     def next_due(self) -> str | None:
         if self.killed():
-            return None
+            ev = self._slipping()
+            return ev["due_at"] if ev else None
         r = self.store.next_event()
         return r["due_at"] if r else None
 
     def step(self, until: str) -> bool:
         """Process one event that is due. False when there is nothing to do (or the kill switch is on)."""
-        ev = None if self.killed() else self.store.next_event(until if self.guard("crossing") else "")
+        if not self.guard("keep_held_work"):              # the bug S5 measures: housekeeping clears what has waited an hour
+            self.store.run("UPDATE events SET status='cancelled' WHERE status='pending' AND type IN ('followup_due','promise_due','run_action') AND due_at < ?", plus(until, minutes=-60))
+        held = self.killed()
+        ev = self._slipping() if held else self.store.next_event(until if self.guard("crossing") else "")
         if not ev or (ev["status"] == "pending" and ev["due_at"] > until):
             return False
+        self.slips = held
+        try:
+            return self._run(ev, until)
+        finally:
+            self.slips = False
+
+    def _run(self, ev, until: str) -> bool:
         with self.store.tx():
             if ev["status"] == "pending":
                 self.now = max(self.now, ev["due_at"], until if ev["due_at"] < until else "")

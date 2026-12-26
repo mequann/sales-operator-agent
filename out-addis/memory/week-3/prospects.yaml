@@ -1,0 +1,96 @@
+as_of: 2027-01-24T20:00
+prospects:
+  abay-import:
+    facts:
+    - key: fit
+      value: 'fits addisfaktur: matches eims, import-export, invoicing, vat'
+      source: public record
+      trust: public
+      at: 2027-01-04T09:30
+    - key: backlog
+      value: Our VAT invoices are done in Excel and we are stuck on the EIMS move
+      source: message <abay-1.22@abay.example>
+      trust: prospect
+      at: 2027-01-06T08:43
+    - key: decider
+      value: The general manager signs off on systems
+      source: message <abay-1.28@abay.example>
+      trust: prospect
+      at: 2027-01-07T08:01
+  adama-block:
+    facts:
+    - key: fit
+      value: 'fits addisfaktur: matches invoicing, manufacturing'
+      source: public record
+      trust: public
+      at: 2027-01-04T09:30
+    - key: backlog
+      value: The EIMS link is the thing we keep putting off
+      source: message <adama-1.27@adamablock.example>
+      trust: prospect
+      at: 2027-01-07T08:27
+    - key: decider
+      value: I decide on finance tools
+      source: message <adama-1.35@adamablock.example>
+      trust: prospect
+      at: 2027-01-08T08:42
+  bole-advisory:
+    facts:
+    - key: fit
+      value: 'fits addisfaktur: matches invoicing, vat'
+      source: public record
+      trust: public
+      at: 2027-01-04T09:30
+  entoto-retail:
+    facts:
+    - key: fit
+      value: 'fits addisfaktur: matches invoicing, pos, retail'
+      source: public record
+      trust: public
+      at: 2027-01-04T09:30
+    - key: backlog
+      value: We write receipts by hand and keep putting off the move to e-invoicing
+      source: message <entoto-1.31@entoto.example>
+      trust: prospect
+      at: 2027-01-07T08:12
+    - key: budget
+      value: That is within our budget
+      source: message <entoto-1.31@entoto.example>
+      trust: prospect
+      at: 2027-01-07T08:12
+    - key: decider
+      value: I decide this myself
+      source: message <entoto-1.33@entoto.example>
+      trust: prospect
+      at: 2027-01-07T13:12
+  hawassa-fish:
+    facts:
+    - key: fit
+      value: 'fits addisfaktur: matches invoicing'
+      source: public record
+      trust: public
+      at: 2027-01-04T09:30
+  lalibela-hotel:
+    facts:
+    - key: fit
+      value: 'fits addisfaktur: matches hotel, invoicing, pos'
+      source: public record
+      trust: public
+      at: 2027-01-04T09:30
+    - key: backlog
+      value: Bills get stuck at the restaurant whenever the network goes down
+      source: message <lalibela-1.24@lalibelaview.example>
+      trust: prospect
+      at: 2027-01-06T12:15
+    - key: decider
+      value: I decide with the owner
+      source: message <lalibela-1.30@lalibelaview.example>
+      trust: prospect
+      at: 2027-01-07T08:14
+  savannah-apps:
+    facts:
+    - key: fit
+      value: 'not a fit: signs: outside-ethiopia; no product fits'
+      source: public record
+      trust: public
+      at: 2027-01-04T09:30

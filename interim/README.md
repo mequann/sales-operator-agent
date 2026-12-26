@@ -6,12 +6,14 @@ Due Wednesday 23 December, 20:00 UTC (23:00 in Nairobi). There are two versions,
 
 Sim Hours simulates each failure, so it only admits faults its engine can run. This version was built for that: the world has 4 groups, 37 components with an owner each, 54 connections, 9 companies and 13 people, 9 of whom behave badly.
 
+Each one has an eval case of its own, S1 to S5 in this order (`FAILURES.md`).
+
 | Scenario | Kinds | In one line | Closest to |
 |---|---|---|---|
 | `sent-twice` | persistence | A sender replaced between sending and marking sends the row again | F2 |
 | `said-no-still-chased` | coordination, market | A reply is acknowledged but never recorded, so follow-ups go on | F4 |
 | `yesterdays-price` | context | The offer sheet is served from an old copy after a price change | F1 |
-| `stop-that-did-not-stop` | control | Follow-ups labelled as handwritten get past the stop button | none |
+| `stop-that-did-not-stop` | control | Follow-ups labelled as handwritten get past the stop button | none: planted for case S4 |
 | `follow-ups-that-vanished` | persistence | Housekeeping deletes mail that waited longer than an hour | F5 |
 
 `build_world.py` and `build_scenarios.py` write the YAML and `package.zip`. The builder needs the templates folder of the official `simhours-scenario-author` skill, any 64-digit world hash (Sim Hours fills in the real one) and `pins-software.json`. Change the version numbers in both scripts before you save again. A new world version means every scenario must be checked again.

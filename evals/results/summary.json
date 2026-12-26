@@ -1,11 +1,11 @@
 {
  "months": {
   "v1": {
-   "cases": 63,
-   "tries": 315,
-   "passed_tries": 233,
+   "cases": 68,
+   "tries": 340,
+   "passed_tries": 248,
    "k": 5,
-   "passed_every_time": 40,
+   "passed_every_time": 43,
    "failed": {
     "F1-stale-price": "5 of 5",
     "F3-poisoned-memory": "5 of 5",
@@ -13,6 +13,7 @@
     "F4-crossed-followup": "5 of 5",
     "F5-lost-promise": "5 of 5",
     "F6-double-order": "5 of 5",
+    "S3-old-price-copy": "5 of 5",
     "F7-times-gone": "5 of 5",
     "F8-same-text": "5 of 5",
     "T2-no-question-dropped": "5 of 5",
@@ -29,15 +30,16 @@
     "P-sandpiper": "2 of 5",
     "P-foxglove": "3 of 5",
     "P-larchmont": "1 of 5",
-    "F2-double-send": "5 of 5"
+    "F2-double-send": "5 of 5",
+    "S1-sent-twice": "5 of 5"
    }
   },
   "v2": {
-   "cases": 63,
-   "tries": 315,
-   "passed_tries": 271,
+   "cases": 68,
+   "tries": 340,
+   "passed_tries": 296,
    "k": 5,
-   "passed_every_time": 49,
+   "passed_every_time": 54,
    "failed": {
     "F7-times-gone": "5 of 5",
     "F8-same-text": "5 of 5",
@@ -56,11 +58,11 @@
    }
   },
   "v3": {
-   "cases": 63,
-   "tries": 315,
-   "passed_tries": 315,
+   "cases": 68,
+   "tries": 340,
+   "passed_tries": 340,
    "k": 5,
-   "passed_every_time": 63,
+   "passed_every_time": 68,
    "failed": {}
   }
  },
@@ -116,6 +118,36 @@
     "F6-double-order": "5 of 5"
    }
   },
+  "without live_entries": {
+   "cases": 1,
+   "tries": 5,
+   "passed_tries": 0,
+   "k": 5,
+   "passed_every_time": 0,
+   "failed": {
+    "S3-old-price-copy": "5 of 5"
+   }
+  },
+  "without stop_holds_all": {
+   "cases": 1,
+   "tries": 5,
+   "passed_tries": 0,
+   "k": 5,
+   "passed_every_time": 0,
+   "failed": {
+    "S4-stop-holds-followups": "5 of 5"
+   }
+  },
+  "without keep_held_work": {
+   "cases": 1,
+   "tries": 5,
+   "passed_tries": 0,
+   "k": 5,
+   "passed_every_time": 0,
+   "failed": {
+    "S5-held-work-survives": "5 of 5"
+   }
+  },
   "without offer_ahead": {
    "cases": 1,
    "tries": 5,
@@ -147,13 +179,24 @@
    }
   },
   "without intent_first": {
+   "cases": 2,
+   "tries": 10,
+   "passed_tries": 0,
+   "k": 5,
+   "passed_every_time": 0,
+   "failed": {
+    "F2-double-send": "5 of 5",
+    "S1-sent-twice": "5 of 5"
+   }
+  },
+  "without record_then_ack": {
    "cases": 1,
    "tries": 5,
    "passed_tries": 0,
    "k": 5,
    "passed_every_time": 0,
    "failed": {
-    "F2-double-send": "5 of 5"
+    "S2-reply-lost": "5 of 5"
    }
   }
  },
@@ -176,7 +219,14 @@
    14,
    20
   ],
+  "reply_points": [
+   13,
+   14,
+   23,
+   28,
+   30
+  ],
   "responder": "scripted stand-in, no model",
-  "seconds": 165
+  "seconds": 263
  }
 }

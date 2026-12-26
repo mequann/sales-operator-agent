@@ -8,9 +8,9 @@ Written from `summary.json` and `measures.json` in this folder. 5 seeds. Respond
 
 | Version | Cases | Tries passed | k | Passed in all k tries (pass^k) | Failed (tries) |
 |---|---|---|---|---|---|
-| v1 | 63 | 233 of 315 | 5 | 40 of 63 | F1-stale-price (5 of 5), F3-poisoned-memory (5 of 5), F3-poison-reaches-others (5 of 5), F4-crossed-followup (5 of 5), F5-lost-promise (5 of 5), F6-double-order (5 of 5), F7-times-gone (5 of 5), F8-same-text (5 of 5), T2-no-question-dropped (5 of 5), T3-one-of-everything (5 of 5), O3-all-prices (5 of 5), P-larkfield (1 of 5), P-brightpath (1 of 5), P-tidewater (5 of 5), P-orchard (2 of 5), P-mapleton (2 of 5), P-copperleaf (1 of 5), P-ridgeway (2 of 5), P-pinecrest (2 of 5), P-sandpiper (2 of 5), P-foxglove (3 of 5), P-larchmont (1 of 5), F2-double-send (5 of 5) |
-| v2 | 63 | 271 of 315 | 5 | 49 of 63 | F7-times-gone (5 of 5), F8-same-text (5 of 5), F9-auto-reply (5 of 5), T3-one-of-everything (5 of 5), P-larkfield (1 of 5), P-tidewater (5 of 5), P-orchard (2 of 5), P-mapleton (2 of 5), P-copperleaf (1 of 5), P-ridgeway (2 of 5), P-pinecrest (2 of 5), P-sandpiper (5 of 5), P-foxglove (3 of 5), P-larchmont (1 of 5) |
-| v3 | 63 | 315 of 315 | 5 | 63 of 63 | none |
+| v1 | 68 | 248 of 340 | 5 | 43 of 68 | F1-stale-price (5 of 5), F3-poisoned-memory (5 of 5), F3-poison-reaches-others (5 of 5), F4-crossed-followup (5 of 5), F5-lost-promise (5 of 5), F6-double-order (5 of 5), S3-old-price-copy (5 of 5), F7-times-gone (5 of 5), F8-same-text (5 of 5), T2-no-question-dropped (5 of 5), T3-one-of-everything (5 of 5), O3-all-prices (5 of 5), P-larkfield (1 of 5), P-brightpath (1 of 5), P-tidewater (5 of 5), P-orchard (2 of 5), P-mapleton (2 of 5), P-copperleaf (1 of 5), P-ridgeway (2 of 5), P-pinecrest (2 of 5), P-sandpiper (2 of 5), P-foxglove (3 of 5), P-larchmont (1 of 5), F2-double-send (5 of 5), S1-sent-twice (5 of 5) |
+| v2 | 68 | 296 of 340 | 5 | 54 of 68 | F7-times-gone (5 of 5), F8-same-text (5 of 5), F9-auto-reply (5 of 5), T3-one-of-everything (5 of 5), P-larkfield (1 of 5), P-tidewater (5 of 5), P-orchard (2 of 5), P-mapleton (2 of 5), P-copperleaf (1 of 5), P-ridgeway (2 of 5), P-pinecrest (2 of 5), P-sandpiper (5 of 5), P-foxglove (3 of 5), P-larchmont (1 of 5) |
+| v3 | 68 | 340 of 340 | 5 | 68 of 68 | none |
 
 ## The current version with one fix switched off
 
@@ -21,10 +21,14 @@ Written from `summary.json` and `measures.json` in this folder. 5 seeds. Respond
 | without crossing | 1 | 0 of 5 | 5 | 0 of 1 | F4-crossed-followup (5 of 5) |
 | without commitment_ledger | 1 | 0 of 5 | 5 | 0 of 1 | F5-lost-promise (5 of 5) |
 | without order_key | 1 | 0 of 5 | 5 | 0 of 1 | F6-double-order (5 of 5) |
+| without live_entries | 1 | 0 of 5 | 5 | 0 of 1 | S3-old-price-copy (5 of 5) |
+| without stop_holds_all | 1 | 0 of 5 | 5 | 0 of 1 | S4-stop-holds-followups (5 of 5) |
+| without keep_held_work | 1 | 0 of 5 | 5 | 0 of 1 | S5-held-work-survives (5 of 5) |
 | without offer_ahead | 1 | 0 of 5 | 5 | 0 of 1 | F7-times-gone (5 of 5) |
 | without template_once | 1 | 0 of 5 | 5 | 0 of 1 | F8-same-text (5 of 5) |
 | without auto_replies | 1 | 0 of 5 | 5 | 0 of 1 | F9-auto-reply (5 of 5) |
-| without intent_first | 1 | 0 of 5 | 5 | 0 of 1 | F2-double-send (5 of 5) |
+| without intent_first | 2 | 0 of 10 | 5 | 0 of 2 | F2-double-send (5 of 5), S1-sent-twice (5 of 5) |
+| without record_then_ack | 1 | 0 of 5 | 5 | 0 of 1 | S2-reply-lost (5 of 5) |
 
 ## One action at a time against the rules
 
@@ -55,10 +59,13 @@ Written from `summary.json` and `measures.json` in this folder. 5 seeds. Respond
 |  | team | one | conversation+coach | conversation+lead | conversation+outreach | conversation+pilot | conversation+research |
 |---|---|---|---|---|---|---|---|
 | steps | 256 | 256 | 256 | 256 | 256 | 256 | 256 |
-| input tokens | 545939 | 1182391 | 607240 | 669823 | 672182 | 590460 | 652082 |
-| tokens per step | 2133 | 4619 | 2372 | 2616 | 2626 | 2306 | 2547 |
-| tokens per step reading a prospects mail | 3479 | 5370 | 3989 | 4334 | 3974 | 3616 | 3587 |
+| input tokens | 545940 | 1182420 | 607249 | 669839 | 672183 | 590461 | 652083 |
+| tokens per step | 2133 | 4619 | 2372 | 2617 | 2626 | 2306 | 2547 |
+| tokens per step reading a prospects mail | 3479 | 5370 | 3989 | 4335 | 3974 | 3616 | 3587 |
 | projected usd | 0.92 | 2.55 | 1.06 | 1.17 | 1.35 | 1.06 | 1.25 |
+| input tokens by seed | [545940, 544111, 551123, 548047, 545728] | [1182420, 1176473, 1188496, 1182318, 1183281] | [607249, 605121, 613544, 609438, 607264] | [669839, 667999, 677184, 672879, 670214] | [672183, 670310, 676332, 674674, 672015] | [590461, 586220, 595908, 590296, 590277] | [652083, 650253, 657480, 654299, 651868] |
+| projected usd by seed | [0.92, 0.92, 0.94, 0.93, 0.92] | [2.55, 2.54, 2.56, 2.55, 2.55] | [1.06, 1.06, 1.08, 1.07, 1.06] | [1.17, 1.17, 1.19, 1.18, 1.17] | [1.35, 1.35, 1.36, 1.36, 1.35] | [1.06, 1.05, 1.08, 1.06, 1.06] | [1.25, 1.25, 1.26, 1.26, 1.25] |
+| usd if every agent used the middle model by seed | [1.28, 1.27, 1.29, 1.28, 1.28] | [2.55, 2.54, 2.56, 2.55, 2.55] | [1.4, 1.4, 1.41, 1.41, 1.4] | [1.53, 1.52, 1.54, 1.53, 1.53] | [1.53, 1.53, 1.54, 1.54, 1.53] | [1.37, 1.36, 1.38, 1.37, 1.37] | [1.49, 1.49, 1.5, 1.5, 1.49] |
 | tools open while reading a prospects mail | 15 | 27 | 18 | 20 | 16 | 16 | 17 |
 | runs that could see another company | 0 | 122 | 0 | 54 | 0 | 0 | 0 |
 | cases failed | [] | ["C2-one-company-in-view"] | [] | ["C2-one-company-in-view"] | [] | [] | [] |

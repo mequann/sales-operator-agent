@@ -1,9 +1,9 @@
 # Architecture
 
-One Python process, one SQLite file. Six agents share an executor, and only the executor can act on the world. An agent is a registry entry: a prompt, a model, tools with tiers, a context recipe, memory rights and triggers. There is no code per agent.
+One Python process, one SQLite file. Six agents share an executor, and in their month only the executor can act on the world. An agent is a registry entry (prompt, model, tools with tiers, context recipe, memory rights, triggers), with no code of its own.
 
 ```
- mail, owner, calendar, delivery desk (the simulated market, or Sim Hours)
+ mail, owner, calendar, delivery desk (the simulated market)
       |  events, dropped if seen before                      ^
       v                                                      |
  events table --> executor, one step of one agent for one company:
@@ -14,22 +14,22 @@ One Python process, one SQLite file. Six agents share an executor, and only the 
 
 ## The agents
 
-| Agent | Woken by | Can do | Why it is separate | What folding it into `conversation` did |
+| Agent | Woken by | Can do | Why it is separate | What folding it into `conversation` did (cost at one model's price, five seeds) |
 |-------|---------|------------|------------|------------|
-| lead | start, each morning, each Monday | start work, forecast, report, propose a registry change | The only one that sees the whole pipeline, so it never sees a prospect's words | 25% more tokens per mail read, and in 54 runs another company was in view |
-| research | a company to look at | look up, record a fit | Two short steps per company on the small model | projected cost up 36% |
-| outreach | first message, follow-up | send from an approved template, propose a template | Has no prices, so it can't quote one | projected cost up 47% |
+| lead | start, each morning, each Monday | start work, forecast, report, propose a registry change | The only one that sees the whole pipeline, so it never sees a prospect's words | cost up 19% to 20%, 25% more tokens per mail read, and in 54 runs another company was in view |
+| research | a company to look at | look up, record a fit | Two short steps per company on the small model | cost up 16% to 17% |
+| outreach | first message, follow-up | send from an approved template, propose a template | Has no prices, so it can't quote one | cost up 19% to 20% |
 | conversation | a reply, a promise due, an owner's answer | 15 tools: answer, remember, promise, book, close, opt out, hand over | The only one that reads strangers' free text | (the base for this table) |
-| pilot | a signed yes, news of an order | place an order (waits for the owner), update the customer | The order tool stays out of reach of a stranger's mail | order tool open while a mail is read; cost up 15% |
-| coach | an owner's edit, the week's end | score forecasts, write lessons, shift the template mix | Writes business memory, so it must not read prospects | lesson tools in reach while a mail is read, held back only by rule R02; 15% more tokens per mail |
+| pilot | a signed yes, news of an order | place an order (waits for the owner), update the customer | The order tool stays out of reach of a stranger's mail | cost up 7%, and the order tool is open while a mail is read |
+| coach | an owner's edit, the week's end | score forecasts, write lessons, shift the template mix | Writes business memory, so it must not read prospects | cost up 9% to 10%, and lesson tools are in reach while a mail is read, held back only by rule R02 |
 
-One agent for everything used 1,182,391 input tokens against 545,939, and the projected cost was $2.55 against $0.92. It had 27 tools open while reading a stranger's mail, against 15, and in 122 runs it could see another company. It failed the eval case on that and passed the others. It sold just as well, but a scripted responder can't show whether a model would get worse with more in view. Source: `evals/results/measures.json`, `generalist`.
+One agent for everything used 1,182,420 input tokens against 545,940. At one model's price it costs 98% to 100% more. Against our real mix of models it is $2.55 to $0.92, because four of the six run on the small one. It had 27 tools open while reading a stranger's mail, against 15, and in 122 runs it could see another company. It failed the eval case on that and sold just as well, but a scripted responder can't show whether a model would get worse with more in view. Source: `evals/results/measures.json`, `generalist`.
 
 ## How work moves
 
 1. The lead wakes each morning and starts research or outreach, within five first messages a day. Agents never talk to each other in free text. They leave events, memory entries and pipeline rows, and the next agent reads those.
 2. A reply is stored and screened by fixed patterns first. A clear "stop" or "delete my data" is done before any model reads the mail. Everything else goes to `conversation`.
-3. `conversation` hands a signed yes to `pilot` as a request with the customer's exact words. `pilot` fills the order that the product's channel asks for and it waits for the owner. The Week 2 harness is one such channel, spoken to over MCP with its own contract.
+3. `conversation` hands a signed yes to `pilot` as a request with the customer's exact words. `pilot` fills the order that the product's channel asks for and it waits for the owner. The Week 2 harness is one such channel.
 4. A due change by the owner goes first, then mail that has arrived, then anything we planned.
 
 ## How a run survives a stop
@@ -38,11 +38,11 @@ Each step saves the model's decision before acting on it. Each action is saved w
 
 We killed a six-company month at every place of seven kinds it passes through: event started, decision saved, before a call, after a call, after the save, event done, mail read in. That is 657 kills and restarts. Nothing was repeated, nothing was lost, and all 657 ended like the run that never died.
 
-The kill switch is a file. It is read before every action and every model call. In 20 tries the process stopped in a median of 39 ms. Waiting work stays in the table for the next start.
+The kill switch is a file. It is read before every action and model call. In 20 tries the process stopped in a median of 39 ms. Waiting work stays in the table for the next start.
 
 ## Policy
 
-Every action gets one of five tiers before it runs, and the strictest one wins.
+Every action of the six gets one of five tiers before it runs, and the strictest one wins.
 
 | Tier | Meaning |
 |----|------------------------|
@@ -63,7 +63,11 @@ The agent's record gives the base tier. The owner's rules are data that name a c
 | Agent | One file that names a base, tools, context blocks and triggers. | the merged agents in `evals/measure.py` are such files |
 | Tool or check | Python, in `tools.py` or `policy.py`. This is the part that data can't add. | |
 
-A change makes a new version. It is checked first (schema, evidence quotes, locked rules, known checks), and a bad one leaves the old version live. The owner's false certification claim on 21 January was refused that way. Each message stores the versions it was written from.
+A change makes a new version. It is checked first (schema, evidence quotes, locked rules, known checks), and a bad one leaves the old version live. The owner's false certification claim on 21 January was refused that way.
+
+## The desk, for the Sim Hours market
+
+`opagent/desk.py` is a seventh agent with a loop of its own, on the same store, front door and stop file. An event has 60 seconds there, so one agent handles one company's event from start to end instead of handing it on. It reads mail and can order, which the six keep apart. The checks in its `do_*` functions carry that risk: they allow or refuse, on prices in force, the size limit, opt-outs, evidence and the customer's own words. Writes use the same scheme: words on disk first, one key per case, an unanswered call repeated with the same key. `TRADEOFFS.md` 13 has the reasons.
 
 ## What this shape can't do
 

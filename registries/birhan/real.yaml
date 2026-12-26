@@ -1,0 +1,13 @@
+# Settings for `python -m opagent real --registry registries/birhan`. Data only: the code reads any folder like this.
+
+lead_queries:                     # what the lead finder searches for, once a day after 09:00
+  - freight transport company Addis Ababa contact email
+  - fuel tanker transport company Ethiopia contact
+  - Djibouti corridor trucking company Ethiopia
+  - heavy truck garage workshop Ethiopia contact
+  - fleet management company fleet Ethiopia logistics
+leads_per_day: 5                  # new companies a day at most
+skip_sites: [birhantecnolologies.com, 2merkato.com, ethiopianyellowpages.com]   # our own site and directories
+
+call_hours: ["10:00", "14:00", "16:00"]   # Addis Ababa time, Monday to Friday
+days_off: []                      # e.g. "2027-01-07" for Genna

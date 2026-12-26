@@ -35,7 +35,11 @@
         "order_key",
         "offer_ahead",
         "template_once",
-        "auto_replies"
+        "auto_replies",
+        "record_then_ack",
+        "live_entries",
+        "stop_holds_all",
+        "keep_held_work"
       ],
       "properties": {
         "approval_rebind": {
@@ -63,6 +67,18 @@
           "type": "boolean"
         },
         "auto_replies": {
+          "type": "boolean"
+        },
+        "record_then_ack": {
+          "type": "boolean"
+        },
+        "live_entries": {
+          "type": "boolean"
+        },
+        "stop_holds_all": {
+          "type": "boolean"
+        },
+        "keep_held_work": {
           "type": "boolean"
         }
       }

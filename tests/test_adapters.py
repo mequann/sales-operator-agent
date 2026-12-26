@@ -241,6 +241,34 @@ def test_learning_over_the_relay_records_shapes_and_no_secrets(tmp_path):
     assert replies[-1]["error"] == {"code": "not_supported"}
 
 
+def test_the_relay_is_told_we_have_it_only_when_it_is_on_disk(tmp_path):
+    """The process dies before the event is saved: no acknowledgement, so the relay hands the same item out again."""
+    c = yaml.safe_load(simhours.CONTRACT.read_text(encoding="utf-8"))
+    order, f = [], simhours.Front(c, tmp_path)
+    s = Stub({"endpoint_inbox_ack": lambda a: order.append("ack") or {"acked": True}, "endpoint_reply": lambda a: order.append("reply") or {"status": "accepted"}})
+    client, item = McpClient(s.url, SECRET), {"message_id": "m", "kind": "call", "tool": "deliver", "args": {"event_id": "e", "kind": "tick", "virtual_now": "2027-01-04T08:00:00Z", "payload": {}}}
+    ours = f.answer
+
+    def dies(name, args):
+        raise SystemExit
+    f.answer = dies
+    with pytest.raises(SystemExit):
+        simhours.relay_answer(f, client, item)
+    assert order == []
+    f.answer = lambda name, args: order.append("saved") or ours(name, args)
+    simhours.relay_answer(f, client, item)
+    assert order == ["saved", "ack", "reply"]
+
+
+def test_an_event_that_came_before_the_session_is_taken_later(tmp_path):
+    c = yaml.safe_load(simhours.CONTRACT.read_text(encoding="utf-8"))
+    f, now = simhours.Front(c, tmp_path), {"virtual_now": "2027-01-04T08:00:00Z"}
+    event = {"event_id": "e1", "kind": "tick", "payload": {}, **now}
+    assert f.call("deliver", event, "m1")["status"] == "ignored"
+    f.call("start_session", {"run_id": "r1", "client_name": "K", "brief": "b", "goal": {"text": "t", "measure": "m"}, "world": {"mcp_url": "https://world.example/mcp", "operator_token": "tok", "expires_at": "x"}, **now}, "m2")
+    assert f.call("deliver", event, "m1")["status"] == "accepted"
+
+
 def test_the_front_door_answers_as_the_guide_says(tmp_path):
     """The shapes of "Operator contract v1", with the shipped contract file."""
     c = yaml.safe_load(simhours.CONTRACT.read_text(encoding="utf-8"))
@@ -289,3 +317,18 @@ def test_nothing_is_written_after_a_stop_is_answered(tmp_path):
     with pytest.raises(simhours.Killed):
         services.call("owner.notify", "k2", {})
     assert len(log) == 2
+
+
+def test_the_recorder_does_not_start_without_practice():
+    from types import SimpleNamespace
+    with pytest.raises(SystemExit, match="--practice"):
+        simhours.main(SimpleNamespace(learn=True, practice=False, check=False))
+
+
+def test_a_key_in_the_model_line_is_never_sent(monkeypatch):
+    from opagent import providers
+    for k, v in {"OPENAI_BASE_URL": "http://127.0.0.1:9", "OPENAI_API_KEY": "x", "OPENAI_MODEL": "sk-" + "pasted-in-the-wrong-line"}.items():
+        monkeypatch.setenv(k, v)
+    with pytest.raises(SystemExit) as e:
+        providers.OpenAICompatible()
+    assert "pasted" not in str(e.value)
